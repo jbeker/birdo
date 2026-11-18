@@ -81,8 +81,8 @@ struct RecentActivityWidgetView: View {
             let stale = entry.staleText
             let count = max(0, fit - (stale == nil ? 0 : 1))
             VStack(alignment: .leading, spacing: 0) {
-                ForEach(Array(entry.ranked.prefix(count).enumerated()), id: \.element.id) { index, species in
-                    row(rank: index + 1, species: species)
+                ForEach(entry.ranked.prefix(count)) { species in
+                    row(species)
                 }
                 if let stale {
                     footer(stale)
@@ -91,12 +91,8 @@ struct RecentActivityWidgetView: View {
         }
     }
 
-    private func row(rank: Int, species: DetectionQuery.SpeciesCount) -> some View {
+    private func row(_ species: DetectionQuery.SpeciesCount) -> some View {
         HStack(spacing: 4) {
-            Text("\(rank)")
-                .font(.system(size: 9).monospacedDigit())
-                .foregroundStyle(.tertiary)
-                .frame(width: 12, alignment: .trailing)
             Text(species.commonName)
                 .font(.system(size: 11, weight: .semibold))
                 .lineLimit(1)
