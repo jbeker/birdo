@@ -10,6 +10,9 @@ import UIKit
 import WidgetKit
 
 struct TopBirdProvider: AppIntentTimelineProvider {
+    /// Text-only widgets skip the species photo download.
+    var loadsImage = true
+
     private static let session: URLSession = {
         let config = URLSessionConfiguration.default
         config.timeoutIntervalForRequest = 20
@@ -73,7 +76,7 @@ struct TopBirdProvider: AppIntentTimelineProvider {
     }
 
     private func headlineImage(for snapshot: WidgetSnapshot, base: URL, allowNetwork: Bool) async -> UIImage? {
-        guard let headline = snapshot.headline else { return nil }
+        guard loadsImage, let headline = snapshot.headline else { return nil }
         return await WidgetImageCache.image(for: headline.scientificName, base: base,
                                             session: Self.session, allowNetwork: allowNetwork)
     }

@@ -356,68 +356,19 @@ struct TopBirdWidgetView: View {
 
     // MARK: - Text
 
-    private var messageTitle: String {
-        switch entry.state {
-        case .unconfigured: String(localized: "Not set up")
-        case .unavailable: String(localized: "Unreachable")
-        case .quiet: String(localized: "Quiet")
-        case .ranked: ""
-        }
-    }
-
-    private var messageSymbol: String {
-        switch entry.state {
-        case .unconfigured: "gearshape"
-        case .unavailable: "wifi.exclamationmark"
-        case .quiet, .ranked: "waveform"
-        }
-    }
-
-    /// Explanatory line for states other than a normal ranking.
-    private var subtitle: String? {
-        switch entry.state {
-        case .unconfigured:
-            String(localized: "Open birdo to connect to your BirdNET-Go server.")
-        case .unavailable:
-            String(localized: "Couldn't reach \(entry.host).")
-        case .quiet:
-            if let headline = entry.headline {
-                String(localized: "Quiet for \(entry.windowMinutes) min · last heard \(timeText(headline.lastHeard))")
-            } else {
-                String(localized: "Nothing heard in the last \(entry.windowMinutes) min")
-            }
-        case .ranked:
-            nil
-        }
-    }
-
-    private var shortSubtitle: String? {
-        switch entry.state {
-        case .ranked:
-            nil
-        case .quiet:
-            if let headline = entry.headline {
-                String(localized: "last \(timeText(headline.lastHeard))")
-            } else {
-                String(localized: "quiet")
-            }
-        case .unconfigured, .unavailable:
-            messageTitle
-        }
-    }
+    private var messageTitle: String { entry.messageTitle }
+    private var messageSymbol: String { entry.messageSymbol }
+    private var subtitle: String? { entry.subtitle }
+    private var shortSubtitle: String? { entry.shortSubtitle }
 
     @ViewBuilder
     private var staleLine: some View {
-        if entry.isStale && entry.state != .unavailable {
-            Label(String(localized: "as of \(timeText(entry.asOf))"), systemImage: "exclamationmark.triangle")
+        if let staleText = entry.staleText {
+            Label(staleText, systemImage: "exclamationmark.triangle")
                 .font(.caption2)
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
         }
-    }
-
-    private func timeText(_ date: Date) -> String {
-        date.formatted(date: .omitted, time: .shortened)
     }
 }
 
