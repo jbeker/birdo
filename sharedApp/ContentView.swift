@@ -3,7 +3,7 @@
 //  birdo
 //
 //  Tabs for the live "Now Hearing" list and the "Today" summary. Shared by
-//  macOS and iOS.
+//  macOS and iOS. On iOS at regular width the two sit side by side instead.
 //
 
 import SwiftUI
@@ -12,6 +12,7 @@ struct ContentView: View {
     @Environment(NowHearingModel.self) private var model
     @AppStorage(AppGroup.serverURLKey, store: AppGroup.defaults) private var serverBaseURL = ""
     #if os(iOS)
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @State private var showingSettings = false
     #endif
 
@@ -19,18 +20,60 @@ struct ContentView: View {
         if serverBaseURL.isEmpty {
             OnboardingView()
         } else {
-            tabs
-                // The stream belongs to the tab container, not the Now Hearing
-                // tab: a task on the tab's content would be cancelled every
-                // time the Today tab is selected.
+            content
+                // The stream belongs to the outer container, not the Now
+                // Hearing view: a task on the tab's content would be cancelled
+                // every time the Today tab is selected or the layout switches
+                // between tabs and columns.
                 .task(id: serverBaseURL) {
                     await model.run()
                 }
         }
     }
 
-    private var tabs: some View {
+    @ViewBuilder
+    private var content: some View {
         #if os(iOS)
+        Group {
+            // Regular width (an unfolded iPhone Duo, iPad, large iPhones in
+            // landscape) has room for both views side by side.
+            if horizontalSizeClass == .regular {
+                columns
+            } else {
+                tabs
+            }
+        }
+        .sheet(isPresented: $showingSettings) {
+            IOSSettingsView()
+        }
+        #else
+        TabView {
+            Tab("Now Hearing", systemImage: "waveform") {
+                NowHearingView()
+            }
+            Tab("Today", systemImage: "chart.bar") {
+                TodayView()
+            }
+        }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            statusBar
+        }
+        #endif
+    }
+
+    private var statusBar: some View {
+        HStack {
+            Spacer()
+            StatusIndicator(status: model.status)
+        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 5)
+        .background(.bar)
+        .overlay(alignment: .top) { Divider() }
+    }
+
+    #if os(iOS)
+    private var tabs: some View {
         TabView {
             Tab("Now Hearing", systemImage: "waveform") {
                 NavigationStack {
@@ -53,32 +96,30 @@ struct ContentView: View {
             StatusIndicator(status: model.status)
                 .padding(.horizontal, 12)
         }
-        .sheet(isPresented: $showingSettings) {
-            IOSSettingsView()
-        }
-        #else
-        TabView {
-            Tab("Now Hearing", systemImage: "waveform") {
+    }
+
+    /// Live list on the left, today's summary on the right.
+    private var columns: some View {
+        HStack(spacing: 0) {
+            NavigationStack {
                 NowHearingView()
+                    .navigationTitle("Now Hearing")
+                    .navigationBarTitleDisplayMode(.inline)
             }
-            Tab("Today", systemImage: "chart.bar") {
+            Divider()
+                .ignoresSafeArea()
+            NavigationStack {
                 TodayView()
+                    .navigationTitle("Today")
+                    .navigationBarTitleDisplayMode(.inline)
+                    .toolbar { settingsToolbar }
             }
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            HStack {
-                Spacer()
-                StatusIndicator(status: model.status)
-            }
-            .padding(.horizontal, 10)
-            .padding(.vertical, 5)
-            .background(.bar)
-            .overlay(alignment: .top) { Divider() }
+            statusBar
         }
-        #endif
     }
 
-    #if os(iOS)
     private var settingsToolbar: some ToolbarContent {
         ToolbarItem(placement: .topBarTrailing) {
             Button("Settings", systemImage: "gearshape") {
