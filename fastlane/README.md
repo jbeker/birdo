@@ -33,6 +33,34 @@ Limit to some devices with devices:"iPhone Duo,iPad Pro 13-inch (M5)"
 
 Upload fastlane/screenshots to the version being prepared in App Store Connect
 
+### ios metadata
+
+```sh
+[bundle exec] fastlane ios metadata
+```
+
+Upload listing text, review notes, categories, and age rating (no build, no submission)
+
+### ios release
+
+```sh
+[bundle exec] fastlane ios release
+```
+
+Build, upload, attach metadata and screenshots, and submit for review
+
+Run `fastlane screenshots` first. Approval leaves the app pending manual release.
+
+### ios submit
+
+```sh
+[bundle exec] fastlane ios submit
+```
+
+Submit the latest processed build for review without rebuilding
+
+Use after `release` uploaded a build but submission failed
+
 ----
 
 This README.md is auto-generated and will be re-generated every time [_fastlane_](https://fastlane.tools) is run.

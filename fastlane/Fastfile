@@ -49,6 +49,29 @@ DELIVER_METADATA_OPTIONS = {
   force: true # skip the HTML preview prompt
 }.freeze
 
+# Attaches a processed build to its version, uploads metadata and
+# screenshots, and submits for review. Approval waits for manual release.
+def submit_build(api_key, version, build_number)
+  upload_to_app_store(
+    api_key: api_key,
+    app_version: version,
+    build_number: build_number.to_s,
+    skip_binary_upload: true,
+    screenshots_path: File.expand_path("screenshots", __dir__),
+    overwrite_screenshots: true,
+    submit_for_review: true,
+    automatic_release: false,
+    submission_information: {
+      add_id_info_uses_idfa: false,
+      # Species photos come from the user's server, which licenses them
+      # from providers such as Avicommons.
+      content_rights_contains_third_party_content: true,
+      content_rights_has_rights: true
+    },
+    **DELIVER_METADATA_OPTIONS
+  )
+end
+
 platform :ios do
   desc "Capture App Store screenshots on every device in the Snapfile"
   desc "Limit to some devices with devices:\"iPhone Duo,iPad Pro 13-inch (M5)\""
@@ -119,23 +142,17 @@ platform :ios do
       distribute_external: false
     )
 
-    upload_to_app_store(
-      api_key: api_key,
-      app_version: version,
-      build_number: build_number.to_s,
-      skip_binary_upload: true,
-      screenshots_path: File.expand_path("screenshots", __dir__),
-      overwrite_screenshots: true,
-      submit_for_review: true,
-      automatic_release: false,
-      submission_information: {
-        add_id_info_uses_idfa: false,
-        # Species photos come from the user's server, which licenses them
-        # from providers such as Avicommons.
-        content_rights_contains_third_party_content: true,
-        content_rights_has_rights: true
-      },
-      **DELIVER_METADATA_OPTIONS
-    )
+    submit_build(api_key, version, build_number)
+  end
+
+  desc "Submit the latest processed build for review without rebuilding"
+  desc "Use after `release` uploaded a build but submission failed"
+  lane :submit do
+    check_review_information
+    api_key = connect_api_key
+    build_number = latest_testflight_build_number(api_key: api_key, app_identifier: APP_IDENTIFIER)
+    version = lane_context[SharedValues::LATEST_TESTFLIGHT_VERSION]
+    UI.message("Submitting #{APP_IDENTIFIER} #{version} build #{build_number}")
+    submit_build(api_key, version, build_number)
   end
 end

@@ -9,6 +9,7 @@ The listing text lives in `fastlane/metadata/` and is uploaded by fastlane; edit
 | `bundle exec fastlane screenshots` | Captures screenshots on every device in `fastlane/Snapfile` |
 | `bundle exec fastlane metadata` | Uploads listing text, review notes, categories, and age rating; no build, no submission |
 | `bundle exec fastlane release` | Builds the next build number, uploads it, waits for processing, attaches metadata and screenshots, and submits for review. Approval leaves the app pending manual release. |
+| `bundle exec fastlane submit` | Submits the latest processed build without rebuilding; for when `release` uploaded a build but submission failed |
 
 All three run in Terminal on the Mac with Xcode signed in; the App Store Connect API key comes from 1Password.
 
@@ -37,7 +38,8 @@ Keywords leave out words already in the name and subtitle, which Apple indexes a
 - **Export compliance:** `ITSAppUsesNonExemptEncryption = NO` in the app's Info.plist. birdo uses only HTTPS through Apple's networking APIs, which is exempt.
 - **Advertising identifier:** not used.
 - **Third-party content:** yes, with rights. Species photos come from the user's BirdNET-Go server, which licenses them from providers such as Avicommons.
-- **App Privacy:** "Data Not Collected". fastlane cannot set this with an API key, so it is answered once by hand in App Store Connect › App Privacy and carries over to later versions.
+- **App Privacy:** "Data Not Collected". fastlane cannot set this with an API key, so it is answered by hand in App Store Connect › App Privacy and must be **published**, not just saved. It carries over to later versions.
+- **Pricing:** Free, set by hand in App Store Connect › Pricing and Availability. Submission fails until a price is set.
 
 ## App Review access
 
