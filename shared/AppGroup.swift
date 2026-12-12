@@ -13,6 +13,8 @@ nonisolated enum AppGroup {
 
     static let serverURLKey = "serverBaseURL"
     static let widgetWindowKey = "widgetWindowMinutes"
+    /// True while the app shows sample birds instead of a server.
+    static let demoModeKey = "demoMode"
     static let defaultWidgetWindow = 15
 
     /// Shared preferences store.

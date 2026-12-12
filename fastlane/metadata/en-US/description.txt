@@ -1,0 +1,24 @@
+birdo shows which birds your BirdNET-Go station is hearing right now.
+
+BirdNET-Go listens through a microphone in your yard and identifies birds by their songs and calls. birdo connects to your BirdNET-Go server and brings its live detections to your iPhone, iPad, and Home Screen.
+
+NOW HEARING
+Each bird gets a card with its photo, common and scientific names, the microphone that heard it, and the confidence of the identification. Cards appear as birds start singing and fade when they stop. Tap play to hear the recording behind a detection.
+
+TODAY
+See every species heard so far today, ranked by number of detections, with the time each was last heard. The list updates within seconds of each new detection.
+
+WIDGETS
+• Most Heard shows the bird heard most often in the last 10, 15, 30, or 60 minutes, on the Home Screen, the Lock Screen, and in StandBy. Larger sizes list the runners-up.
+• Recent Activity counts the detections and species from the last few minutes.
+
+MADE FOR LARGER SCREENS
+On iPad, and on iPhone Duo when it is open, Now Hearing and Today appear side by side.
+
+PRIVATE BY DESIGN
+birdo talks only to the server you enter. It has no accounts, no analytics, and no tracking.
+
+REQUIREMENTS
+birdo needs a BirdNET-Go server with the v2 API that your device can reach. BirdNET-Go is free, open-source software that runs on a Raspberry Pi or another always-on computer. No server yet? Tap Try a demo to explore birdo with sample birds.
+
+birdo is not affiliated with the BirdNET or BirdNET-Go projects.

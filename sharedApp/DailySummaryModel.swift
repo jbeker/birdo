@@ -67,6 +67,15 @@ final class DailySummaryModel {
     }
 
     func refresh() async {
+        if ScreenshotMode.isEnabled {
+            species = ScreenshotMode.dailySummary
+            day = Date()
+            loadedBase = baseURL
+            lastUpdated = day
+            lastError = nil
+            hasLoaded = true
+            return
+        }
         guard let base = baseURL else {
             species = []
             hasLoaded = true
@@ -101,6 +110,9 @@ final class DailySummaryModel {
     // MARK: - Display helpers
 
     func imageURL(for row: DailySpeciesSummary) -> URL? {
+        if ScreenshotMode.isEnabled {
+            return ScreenshotMode.photoURL(for: row.scientificName)
+        }
         guard let base = baseURL else { return nil }
         if let path = row.thumbnailURL, let url = URL(string: path, relativeTo: base) {
             return url

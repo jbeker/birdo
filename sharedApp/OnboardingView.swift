@@ -13,6 +13,7 @@ import WidgetKit
 
 struct OnboardingView: View {
     @AppStorage(AppGroup.serverURLKey, store: AppGroup.defaults) private var serverBaseURL = ""
+    @AppStorage(AppGroup.demoModeKey, store: AppGroup.defaults) private var demoMode = false
 
     @State private var urlText = ""
     @State private var isTesting = false
@@ -48,6 +49,18 @@ struct OnboardingView: View {
             }
             .buttonStyle(.borderedProminent)
             .disabled(isTesting || urlText.trimmingCharacters(in: .whitespaces).isEmpty)
+            #if os(iOS)
+            VStack(spacing: 4) {
+                Button("Try a demo") {
+                    demoMode = true  // flips the app to the main view
+                }
+                .disabled(isTesting)
+                Text("No server yet? See birdo with sample birds.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            .padding(.top, 8)
+            #endif
             Spacer()
         }
         .padding(24)

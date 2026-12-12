@@ -43,6 +43,10 @@ final class NowHearingModel {
     // MARK: - Connection loop
 
     func run() async {
+        if ScreenshotMode.isEnabled {
+            showSampleData()
+            return
+        }
         guard let base = baseURL else { return }
         // Fresh start: run() is relaunched whenever the server URL changes.
         birds = []
@@ -82,6 +86,20 @@ final class NowHearingModel {
             self?.status = status
         }
         await client.run()
+    }
+
+    private func showSampleData() {
+        audioPlayer.stop()
+        birds = ScreenshotMode.pendingBirds()
+        speciesCode = ScreenshotMode.speciesCodes
+        photoCredit = speciesCode.mapValues { _ in ScreenshotMode.photoCredit }
+        // Screenshots show the play buttons enabled, as they look with a real
+        // server (nothing is played). The demo has no clips, so its buttons
+        // stay disabled.
+        latestDetectionID = ScreenshotMode.isScreenshotRun
+            ? Dictionary(uniqueKeysWithValues: birds.map { ($0.scientificName, 1) })
+            : [:]
+        status = .live
     }
 
     private func apply(snapshot: [PendingBird]) {
@@ -236,7 +254,10 @@ final class NowHearingModel {
     // MARK: - Display helpers
 
     func imageURL(for bird: PendingBird) -> URL? {
-        URL(string: bird.thumbnail, relativeTo: baseURL)
+        if ScreenshotMode.isEnabled {
+            return ScreenshotMode.photoURL(for: bird.scientificName)
+        }
+        return URL(string: bird.thumbnail, relativeTo: baseURL)
     }
 
     /// Species page to open from the card: eBird when we've learned the

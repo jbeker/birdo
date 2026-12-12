@@ -1,0 +1,141 @@
+require "open3"
+
+default_platform(:ios)
+
+APP_IDENTIFIER = "com.picosphere.birdo.ios"
+
+# App Store Connect API key, read from 1Password at run time so it never
+# lands on disk. Needs the 1Password CLI (`op`) signed in.
+OP_API_KEY_ITEM = "op://Private/7benxmrttqcwfoqtv3mmbt33ji"
+
+def op_read(field)
+  value, status = Open3.capture2("op", "read", "#{OP_API_KEY_ITEM}/#{field}")
+  UI.user_error!("Could not read '#{field}' from 1Password (is `op` signed in?)") unless status.success?
+  value.strip
+end
+
+# Pasting a .p8 into 1Password can turn its line breaks into spaces, which
+# OpenSSL rejects. Rebuild the PEM from its base64 body.
+def pem_private_key(raw)
+  body = raw.sub("-----BEGIN PRIVATE KEY-----", "").sub("-----END PRIVATE KEY-----", "").gsub(/\s+/, "")
+  ["-----BEGIN PRIVATE KEY-----", *body.scan(/.{1,64}/), "-----END PRIVATE KEY-----", ""].join("\n")
+end
+
+# Shared by every lane that talks to App Store Connect.
+def connect_api_key
+  app_store_connect_api_key(
+    key_id: op_read("username"),
+    issuer_id: op_read("issuer id"),
+    key_content: pem_private_key(op_read("credential"))
+  )
+end
+
+# Review contact details are required; refuse to submit placeholders.
+def check_review_information
+  dir = File.expand_path("metadata/review_information", __dir__)
+  missing = %w[first_name last_name email_address phone_number].select do |field|
+    value = File.read(File.join(dir, "#{field}.txt")).strip
+    value.empty? || value == "TODO"
+  end
+  UI.user_error!("Fill in fastlane/metadata/review_information: #{missing.join(', ')}") unless missing.empty?
+end
+
+# Listing text, review notes, categories, and age rating from fastlane/.
+DELIVER_METADATA_OPTIONS = {
+  app_identifier: APP_IDENTIFIER,
+  metadata_path: File.expand_path("metadata", __dir__),
+  app_rating_config_path: File.expand_path("app_rating_config.json", __dir__),
+  run_precheck_before_submit: false,
+  force: true # skip the HTML preview prompt
+}.freeze
+
+platform :ios do
+  desc "Capture App Store screenshots on every device in the Snapfile"
+  desc "Limit to some devices with devices:\"iPhone Duo,iPad Pro 13-inch (M5)\""
+  lane :screenshots do |options|
+    devices = options[:devices]&.split(",")&.map(&:strip)
+    # Rerunning a subset must not delete the other devices' screenshots.
+    capture_screenshots(**(devices ? { devices: devices, clear_previous_screenshots: false } : {}))
+  end
+
+  desc "Upload fastlane/screenshots to the version being prepared in App Store Connect"
+  lane :upload_screenshots do
+    upload_to_app_store(
+      api_key: connect_api_key,
+      app_identifier: APP_IDENTIFIER,
+      screenshots_path: File.expand_path("screenshots", __dir__),
+      overwrite_screenshots: true,
+      skip_binary_upload: true,
+      skip_metadata: true,
+      skip_app_version_update: true,
+      run_precheck_before_submit: false,
+      force: true
+    )
+  end
+
+  desc "Upload listing text, review notes, categories, and age rating (no build, no submission)"
+  lane :metadata do
+    check_review_information
+    upload_to_app_store(
+      api_key: connect_api_key,
+      skip_binary_upload: true,
+      skip_screenshots: true,
+      skip_app_version_update: true,
+      **DELIVER_METADATA_OPTIONS
+    )
+  end
+
+  desc "Build, upload, attach metadata and screenshots, and submit for review"
+  desc "Run `fastlane screenshots` first. Approval leaves the app pending manual release."
+  lane :release do
+    check_review_information
+    screenshots = Dir[File.expand_path("screenshots/en-US/*.png", __dir__)]
+    UI.user_error!("No screenshots in fastlane/screenshots; run `fastlane screenshots` first") if screenshots.empty?
+
+    api_key = connect_api_key
+    build_number = latest_testflight_build_number(api_key: api_key, app_identifier: APP_IDENTIFIER) + 1
+    UI.message("Building #{APP_IDENTIFIER} build #{build_number}")
+
+    # The build number is passed at build time rather than written to the
+    # project; uses the Xcode account on this Mac for automatic signing.
+    ipa = build_app(
+      project: "birdo.xcodeproj",
+      scheme: "birdoiOS",
+      configuration: "Release",
+      export_method: "app-store",
+      output_directory: "build/release",
+      derived_data_path: "build/release-derived",
+      xcargs: "-allowProvisioningUpdates CURRENT_PROJECT_VERSION=#{build_number}",
+      export_xcargs: "-allowProvisioningUpdates"
+    )
+    version = get_ipa_info_plist_value(ipa: ipa, key: "CFBundleShortVersionString")
+
+    # Waits until App Store Connect has processed the build, so it can be
+    # attached to the version below.
+    upload_to_testflight(
+      api_key: api_key,
+      ipa: ipa,
+      skip_waiting_for_build_processing: false,
+      distribute_external: false
+    )
+
+    upload_to_app_store(
+      api_key: api_key,
+      app_version: version,
+      build_number: build_number.to_s,
+      skip_binary_upload: true,
+      screenshots_path: File.expand_path("screenshots", __dir__),
+      overwrite_screenshots: true,
+      submit_for_review: true,
+      automatic_release: false,
+      submission_information: {
+        add_id_info_uses_idfa: false,
+        # Species photos come from the user's server, which licenses them
+        # from providers such as Avicommons.
+        content_rights_contains_third_party_content: true,
+        content_rights_has_rights: true
+      },
+      **DELIVER_METADATA_OPTIONS
+    )
+  end
+end

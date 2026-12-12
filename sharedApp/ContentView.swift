@@ -11,13 +11,15 @@ import SwiftUI
 struct ContentView: View {
     @Environment(NowHearingModel.self) private var model
     @AppStorage(AppGroup.serverURLKey, store: AppGroup.defaults) private var serverBaseURL = ""
+    @AppStorage(AppGroup.demoModeKey, store: AppGroup.defaults) private var demoMode = false
     #if os(iOS)
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @State private var showingSettings = false
+    @State private var selectedTab = ScreenshotMode.initialTab
     #endif
 
     var body: some View {
-        if serverBaseURL.isEmpty {
+        if serverBaseURL.isEmpty && !demoMode && !ScreenshotMode.isScreenshotRun {
             OnboardingView()
         } else {
             content
@@ -25,7 +27,7 @@ struct ContentView: View {
                 // Hearing view: a task on the tab's content would be cancelled
                 // every time the Today tab is selected or the layout switches
                 // between tabs and columns.
-                .task(id: serverBaseURL) {
+                .task(id: "\(serverBaseURL)|\(demoMode)") {
                     await model.run()
                 }
         }
@@ -74,8 +76,8 @@ struct ContentView: View {
 
     #if os(iOS)
     private var tabs: some View {
-        TabView {
-            Tab("Now Hearing", systemImage: "waveform") {
+        TabView(selection: $selectedTab) {
+            Tab("Now Hearing", systemImage: "waveform", value: AppTab.nowHearing) {
                 NavigationStack {
                     NowHearingView()
                         .navigationTitle("Now Hearing")
@@ -83,7 +85,7 @@ struct ContentView: View {
                         .toolbar { settingsToolbar }
                 }
             }
-            Tab("Today", systemImage: "chart.bar") {
+            Tab("Today", systemImage: "chart.bar", value: AppTab.today) {
                 NavigationStack {
                     TodayView()
                         .navigationTitle("Today")
@@ -128,6 +130,11 @@ struct ContentView: View {
         }
     }
     #endif
+}
+
+/// The iOS tabs, for selecting one programmatically.
+enum AppTab: Hashable {
+    case nowHearing, today
 }
 
 /// Live list of birds currently being heard.

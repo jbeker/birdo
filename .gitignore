@@ -2,3 +2,15 @@ build/
 xcuserdata/
 DerivedData/
 .DS_Store
+
+# fastlane
+vendor/bundle/
+fastlane/report.xml
+fastlane/Preview.html
+fastlane/screenshots/
+fastlane/test_output/
+
+# Review contact details and notes (reviewer-only server URL); the repo is public.
+fastlane/metadata/review_information/email_address.txt
+fastlane/metadata/review_information/phone_number.txt
+fastlane/metadata/review_information/notes.txt

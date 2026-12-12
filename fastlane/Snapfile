@@ -1,0 +1,33 @@
+# App Store screenshots: `bundle exec fastlane screenshots`
+#
+# One simulator per screenshot size App Store Connect asks for. Names must
+# match simulators that exist (xcrun simctl list devices).
+devices([
+  "iPhone 18 Pro Max",      # 6.9" iPhone
+  "iPhone Duo",             # required from April 2027
+  "iPad Pro 13-inch (M5)",  # 13" iPad
+])
+
+languages(["en-US"])
+
+project("./birdo.xcodeproj")
+scheme("birdoiOSScreenshots")
+output_directory("./fastlane/screenshots")
+clear_previous_screenshots(true)
+
+# Fixed derived data in the gitignored build/ folder: rebuilds are faster,
+# and test results (with the screenshot and UI tree attached to any failure)
+# stay in build/snapshot/Logs/Test after the run. result_bundle(true) is not
+# used: every device writes the same bundle path, and xcodebuild refuses to
+# start when a bundle from an earlier run is still there.
+derived_data_path("./build/snapshot")
+
+# 9:41, full battery and signal.
+override_status_bar(true)
+
+# Sample data and bundled photos instead of a server.
+launch_arguments(["-ScreenshotMode"])
+
+# No automatic rerun after a failure: it doubles the cycle time and
+# overwrites the log of the failed attempt.
+number_of_retries(0)
