@@ -4,6 +4,8 @@ A small native macOS and iOS app that shows which birds your [BirdNET-Go](https:
 
 birdo mirrors the "currently hearing" section of the BirdNET-Go dashboard in a compact window you can leave in the corner of your screen. Each bird appears as a card with its photo, common and scientific names, and the microphone that heard it. A play button streams the recorded clip. When the yard is quiet, the app shows a simple "Listening…" state. A second tab, **Today**, lists every species heard so far today with its detection count.
 
+[![Download on the App Store](docs/app-store-badge.svg)](https://apps.apple.com/us/app/birdo-see-your-bird-friends/id6818496686)
+
 ![birdo showing three birds currently being heard](Screenshot.png)
 
 ## Features
