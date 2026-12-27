@@ -29,7 +29,11 @@ extension TopBirdEntry {
     var subtitle: String? {
         switch state {
         case .unconfigured:
+            #if os(watchOS)
+            String(localized: "Open birdo on iPhone and on this watch.")
+            #else
             String(localized: "Open birdo to connect to your BirdNET-Go server.")
+            #endif
         case .unavailable:
             String(localized: "Couldn't reach \(host).")
         case .quiet:

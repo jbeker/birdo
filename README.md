@@ -17,10 +17,11 @@ birdo mirrors the "currently hearing" section of the BirdNET-Go dashboard in a c
 - **Connection status** at a glance, with automatic reconnection and backoff
 - **Native SwiftUI** throughout — no webview
 - **iOS companion** with the same live list, plus a **"Most Heard" widget** for the Home Screen, Lock Screen, and StandBy
+- **Apple Watch app** with today's list, plus a "Most Heard" complication
 
 ## Requirements
 
-- macOS 26 or iOS 26 or later
+- macOS 26, iOS 26, or watchOS 26 or later
 - A running [BirdNET-Go](https://github.com/tphakala/birdnet-go) instance reachable from your device (v2 API)
 
 ## Getting started
@@ -42,6 +43,18 @@ The `birdoiOS` scheme builds the iPhone and iPad app together with its widget ex
 
 The widget reads the server URL from an App Group shared with the app, so add the widget after connecting the app once.
 
+### Apple Watch
+
+The watch app installs with the iPhone app and lists the species heard today. It has no settings: the iPhone sends it the server address, so connect the iPhone app first.
+
+The **Most Heard** complication shows the bird detected most often in the last 30 minutes and refreshes about that often:
+
+- **Rectangular** lists the top three birds, with counts where they fit.
+- **Corner** and **inline** show the bird's name. Long names lose their leading words when space is short, so "White-throated Sparrow" becomes "Sparrow".
+- **Circular** puts the name on the curved text around the top slot of faces such as Infograph. Other circular slots have no room for a name and show only a symbol.
+
+The watch contacts the server itself, over the iPhone's connection, Wi-Fi, or cellular. When it cannot reach the server, the complication keeps the last result and marks it as old.
+
 ## How it works
 
 birdo talks to six BirdNET-Go v2 API endpoints:
@@ -59,7 +72,7 @@ The Mac app is sandboxed with only the outgoing-network entitlement; the iOS app
 
 ## Tests
 
-`sharedTests` covers the widget's window and ranking logic and the Today tab's query helpers without a server:
+`sharedTests` covers the widget's window, ranking, and caching logic, the Today tab's query helpers, and the watch's settings and name shortening without a server:
 
 ```sh
 xcodebuild -project birdo.xcodeproj -scheme sharedTests -destination 'platform=macOS' test

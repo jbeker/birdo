@@ -6,34 +6,6 @@
 import UIKit
 import WidgetKit
 
-/// Last successful widget fetch, kept in the app group so the widget can
-/// keep showing something when the server is unreachable.
-struct WidgetSnapshot: Codable {
-    var asOf: Date
-    var windowMinutes: Int
-    var ranked: [DetectionQuery.SpeciesCount]
-    /// Most recent species overall, used when `ranked` is empty.
-    var fallback: DetectionQuery.SpeciesCount?
-
-    var headline: DetectionQuery.SpeciesCount? { ranked.first ?? fallback }
-
-    private static var fileURL: URL {
-        let directory = AppGroup.containerURL
-            ?? FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
-        return directory.appending(path: "widget-last.json")
-    }
-
-    static func load() -> WidgetSnapshot? {
-        guard let data = try? Data(contentsOf: fileURL) else { return nil }
-        return try? JSONDecoder().decode(WidgetSnapshot.self, from: data)
-    }
-
-    func save() {
-        guard let data = try? JSONEncoder().encode(self) else { return }
-        try? data.write(to: Self.fileURL, options: .atomic)
-    }
-}
-
 struct TopBirdEntry: TimelineEntry {
     enum State {
         case unconfigured   // no server saved yet

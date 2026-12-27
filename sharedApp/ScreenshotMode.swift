@@ -27,6 +27,7 @@ enum ScreenshotMode {
     /// Credit line for the bundled photos.
     static let photoCredit = "Adam Jackson (CC0) via Avicommons"
 
+    #if !os(watchOS)
     /// Tab to open at launch; `-ScreenshotTab today` selects Today so each
     /// tab can be captured without the UI test tapping anything.
     static var initialTab: AppTab {
@@ -35,6 +36,7 @@ enum ScreenshotMode {
         }
         return .today
     }
+    #endif
 
     private struct Species {
         let common: String

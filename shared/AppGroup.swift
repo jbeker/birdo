@@ -2,8 +2,9 @@
 //  AppGroup.swift
 //  birdo
 //
-//  Preferences and container shared between the iOS app and its widget.
-//  On macOS there is no app group; the app keeps using standard defaults.
+//  Preferences and container shared between an app and its widget, on iOS and
+//  on watchOS. The group does not span devices: the watch has its own copy of
+//  these values, sent from the iPhone (see WatchSettings). On macOS there is no app group; the app keeps using standard defaults.
 //
 
 import Foundation
@@ -19,7 +20,7 @@ nonisolated enum AppGroup {
 
     /// Shared preferences store.
     static var defaults: UserDefaults {
-        #if os(iOS)
+        #if os(iOS) || os(watchOS)
         UserDefaults(suiteName: identifier) ?? .standard
         #else
         .standard
