@@ -41,6 +41,13 @@
 			remoteGlobalIDString = B1AD000000000000000001D2;
 			remoteInfo = birdoWatchWidget;
 		};
+		B1AD000000000000000001C9 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 9143110B30503B7100A41C1D /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = B1AD000000000000000001D1;
+			remoteInfo = birdoWatch;
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -88,6 +95,7 @@
 		B1AD000000000000000000A4 /* birdoiOSUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = birdoiOSUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		B1AD000000000000000001A1 /* birdoWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = birdoWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		B1AD000000000000000001A2 /* birdoWatchWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = birdoWatchWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		B1AD000000000000000001A3 /* birdoWatchUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = birdoWatchUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -107,6 +115,13 @@
 				TopBirdLoader.swift,
 			);
 			target = B1AD000000000000000001D2 /* birdoWatchWidget */;
+		};
+		B1AD000000000000000001BA /* Exceptions for "birdoiOSUITests" folder in "birdoWatchUITests" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				SnapshotHelper.swift,
+			);
+			target = B1AD000000000000000001D3 /* birdoWatchUITests */;
 		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
@@ -154,6 +169,9 @@
 		};
 		B1AD000000000000000000B5 /* birdoiOSUITests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				B1AD000000000000000001BA /* Exceptions for "birdoiOSUITests" folder in "birdoWatchUITests" target */,
+			);
 			path = birdoiOSUITests;
 			sourceTree = "<group>";
 		};
@@ -165,6 +183,11 @@
 		B1AD000000000000000001B2 /* birdoWatchWidget */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = birdoWatchWidget;
+			sourceTree = "<group>";
+		};
+		B1AD000000000000000001B3 /* birdoWatchUITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = birdoWatchUITests;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -226,6 +249,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		B1AD000000000000000001E8 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -242,6 +272,7 @@
 				B1AD000000000000000001B2 /* birdoWatchWidget */,
 				B1AD000000000000000000B4 /* sharedTests */,
 				B1AD000000000000000000B5 /* birdoiOSUITests */,
+				B1AD000000000000000001B3 /* birdoWatchUITests */,
 				9143111430503B7100A41C1D /* Products */,
 			);
 			sourceTree = "<group>";
@@ -257,6 +288,7 @@
 				B1AD000000000000000000A4 /* birdoiOSUITests.xctest */,
 				B1AD000000000000000001A1 /* birdoWatch.app */,
 				B1AD000000000000000001A2 /* birdoWatchWidget.appex */,
+				B1AD000000000000000001A3 /* birdoWatchUITests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -456,6 +488,29 @@
 			productReference = B1AD000000000000000001A2 /* birdoWatchWidget.appex */;
 			productType = "com.apple.product-type.app-extension";
 		};
+		B1AD000000000000000001D3 /* birdoWatchUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B1AD000000000000000001F9 /* Build configuration list for PBXNativeTarget "birdoWatchUITests" */;
+			buildPhases = (
+				B1AD000000000000000001E7 /* Sources */,
+				B1AD000000000000000001E8 /* Frameworks */,
+				B1AD000000000000000001E9 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				B1AD000000000000000001CA /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				B1AD000000000000000001B3 /* birdoWatchUITests */,
+			);
+			name = birdoWatchUITests;
+			packageProductDependencies = (
+			);
+			productName = birdoWatchUITests;
+			productReference = B1AD000000000000000001A3 /* birdoWatchUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -487,6 +542,10 @@
 					B1AD000000000000000001D2 = {
 						CreatedOnToolsVersion = 27.2;
 					};
+					B1AD000000000000000001D3 = {
+						CreatedOnToolsVersion = 27.2;
+						TestTargetID = B1AD000000000000000001D1;
+					};
 					B1AD000000000000000000D4 = {
 						CreatedOnToolsVersion = 27.2;
 						TestTargetID = B1AD000000000000000000D1;
@@ -515,6 +574,7 @@
 				B1AD000000000000000000D4 /* birdoiOSUITests */,
 				B1AD000000000000000001D1 /* birdoWatch */,
 				B1AD000000000000000001D2 /* birdoWatchWidget */,
+				B1AD000000000000000001D3 /* birdoWatchUITests */,
 			);
 		};
 /* End PBXProject section */
@@ -570,6 +630,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		B1AD000000000000000001E6 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B1AD000000000000000001E9 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -635,6 +702,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		B1AD000000000000000001E7 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -657,6 +731,11 @@
 			isa = PBXTargetDependency;
 			target = B1AD000000000000000001D2 /* birdoWatchWidget */;
 			targetProxy = B1AD000000000000000001C7 /* PBXContainerItemProxy */;
+		};
+		B1AD000000000000000001CA /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = B1AD000000000000000001D1 /* birdoWatch */;
+			targetProxy = B1AD000000000000000001C9 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -928,7 +1007,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.picosphere.birdo.ios;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
@@ -966,7 +1045,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.picosphere.birdo.ios;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
@@ -1000,7 +1079,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.picosphere.birdo.ios.widget;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
@@ -1035,7 +1114,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.picosphere.birdo.ios.widget;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
@@ -1149,7 +1228,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.picosphere.birdo.ios.watchkitapp;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = watchos;
@@ -1184,7 +1263,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.picosphere.birdo.ios.watchkitapp;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = watchos;
@@ -1216,7 +1295,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.picosphere.birdo.ios.watchkitapp.widget;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = watchos;
@@ -1248,7 +1327,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.picosphere.birdo.ios.watchkitapp.widget;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = watchos;
@@ -1261,6 +1340,48 @@
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 26.0;
+			};
+			name = Release;
+		};
+		B1AD000000000000000001F5 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 3;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.picosphere.birdo.ios.watchkitapp.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SUPPORTED_PLATFORMS = "watchos watchsimulator";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = nonisolated;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				TEST_TARGET_NAME = birdoWatch;
+				WATCHOS_DEPLOYMENT_TARGET = 26.0;
+			};
+			name = Debug;
+		};
+		B1AD000000000000000001F6 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 3;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.picosphere.birdo.ios.watchkitapp.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SUPPORTED_PLATFORMS = "watchos watchsimulator";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = nonisolated;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				TEST_TARGET_NAME = birdoWatch;
 				WATCHOS_DEPLOYMENT_TARGET = 26.0;
 			};
 			name = Release;
@@ -1345,6 +1466,15 @@
 			buildConfigurations = (
 				B1AD000000000000000001F3 /* Debug */,
 				B1AD000000000000000001F4 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		B1AD000000000000000001F9 /* Build configuration list for PBXNativeTarget "birdoWatchUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B1AD000000000000000001F5 /* Debug */,
+				B1AD000000000000000001F6 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

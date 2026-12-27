@@ -15,7 +15,14 @@ struct BirdoWatchApp: App {
     @State private var daily = DailySummaryModel()
 
     init() {
-        WatchPhoneSync.shared.activate()
+        if ScreenshotMode.isScreenshotRun {
+            // Saved rather than passed along: the complication runs in its own
+            // process and needs sample data too. The iPhone's settings would
+            // overwrite it, so leave them out of a screenshot run.
+            WatchSettings(serverURL: "", demoMode: true).store()
+        } else {
+            WatchPhoneSync.shared.activate()
+        }
     }
 
     var body: some Scene {

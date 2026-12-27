@@ -4,6 +4,14 @@ default_platform(:ios)
 
 APP_IDENTIFIER = "com.picosphere.birdo.ios"
 
+# App Store Connect asks for one Apple Watch size, of any generation. The name
+# must match a simulator that exists (xcrun simctl list devices).
+WATCH_DEVICE = "Apple Watch Series 12 (46mm)" # 416 x 496
+
+SCREENSHOTS_DIR = File.expand_path("screenshots/en-US", __dir__)
+# Kept outside screenshots/, which every full capture empties.
+WATCH_FACE_SCREENSHOT = File.expand_path("watch_face/WatchFace.png", __dir__)
+
 # App Store Connect API key, read from 1Password at run time so it never
 # lands on disk. Needs the 1Password CLI (`op`) signed in.
 OP_API_KEY_ITEM = "op://Private/7benxmrttqcwfoqtv3mmbt33ji"
@@ -19,6 +27,16 @@ end
 def pem_private_key(raw)
   body = raw.sub("-----BEGIN PRIVATE KEY-----", "").sub("-----END PRIVATE KEY-----", "").gsub(/\s+/, "")
   ["-----BEGIN PRIVATE KEY-----", *body.scan(/.{1,64}/), "-----END PRIVATE KEY-----", ""].join("\n")
+end
+
+# Adds the watch face picture, which is taken by hand, to the captured set.
+def include_watch_face(device)
+  unless File.exist?(WATCH_FACE_SCREENSHOT)
+    UI.important("No watch face screenshot yet; see `fastlane watch_face`")
+    return
+  end
+  FileUtils.mkdir_p(SCREENSHOTS_DIR)
+  FileUtils.cp(WATCH_FACE_SCREENSHOT, File.join(SCREENSHOTS_DIR, "#{device}-02-WatchFace.png"))
 end
 
 # Shared by every lane that talks to App Store Connect.
@@ -73,12 +91,45 @@ def submit_build(api_key, version, build_number)
 end
 
 platform :ios do
-  desc "Capture App Store screenshots on every device in the Snapfile"
-  desc "Limit to some devices with devices:\"iPhone Duo,iPad Pro 13-inch (M5)\""
+  desc "Capture App Store screenshots on every device in the Snapfile, then on Apple Watch"
+  desc "Limit to some devices with devices:\"iPhone Duo,Apple Watch Series 12 (46mm)\""
   lane :screenshots do |options|
     devices = options[:devices]&.split(",")&.map(&:strip)
-    # Rerunning a subset must not delete the other devices' screenshots.
-    capture_screenshots(**(devices ? { devices: devices, clear_previous_screenshots: false } : {}))
+    watches, others = (devices || []).partition { |name| name.start_with?("Apple Watch") }
+
+    if devices.nil?
+      capture_screenshots
+      watches = [WATCH_DEVICE]
+    elsif others.any?
+      # Rerunning a subset must not delete the other devices' screenshots.
+      capture_screenshots(devices: others, clear_previous_screenshots: false)
+    end
+
+    # The watch app has its own scheme and UI tests, so it needs its own run.
+    watches.each do |watch|
+      capture_screenshots(
+        devices: [watch],
+        scheme: "birdoWatchScreenshots",
+        derived_data_path: "./build/snapshot-watch",
+        clear_previous_screenshots: false, # keep the iPhone and iPad set
+        override_status_bar: false # simctl cannot set the time on a watch
+      )
+      include_watch_face(watch)
+    end
+  end
+
+  desc "Save a picture of the watch face showing the complication"
+  desc "First run `fastlane screenshots`, then add birdo's Most Heard to the face in the watch simulator."
+  desc "Uses the default watch; choose another with device:\"Apple Watch Ultra 4 (49mm)\""
+  lane :watch_face do |options|
+    device = options[:device] || WATCH_DEVICE
+    simulator = FastlaneCore::DeviceManager.simulators("watchOS").find { |sim| sim.name == device && sim.state == "Booted" }
+    UI.user_error!("'#{device}' is not running; start it in Simulator first") unless simulator
+
+    FileUtils.mkdir_p(File.dirname(WATCH_FACE_SCREENSHOT))
+    # Without the mask option the display's rounded corners may be cut out.
+    sh("xcrun", "simctl", "io", simulator.udid, "screenshot", "--mask=ignored", WATCH_FACE_SCREENSHOT)
+    include_watch_face(device)
   end
 
   desc "Upload fastlane/screenshots to the version being prepared in App Store Connect"
@@ -114,6 +165,9 @@ platform :ios do
     check_review_information
     screenshots = Dir[File.expand_path("screenshots/en-US/*.png", __dir__)]
     UI.user_error!("No screenshots in fastlane/screenshots; run `fastlane screenshots` first") if screenshots.empty?
+    unless screenshots.any? { |path| File.basename(path).start_with?("Apple Watch") }
+      UI.user_error!("No Apple Watch screenshots, which App Review requires; run `fastlane screenshots` first")
+    end
 
     api_key = connect_api_key
     build_number = latest_testflight_build_number(api_key: api_key, app_identifier: APP_IDENTIFIER) + 1

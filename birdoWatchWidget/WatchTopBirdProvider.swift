@@ -22,13 +22,13 @@ struct WatchTopBirdProvider: TimelineProvider {
             return
         }
         Task {
-            completion(await TopBirdLoader.load(windowMinutes: Self.windowMinutes))
+            completion(await load())
         }
     }
 
     func getTimeline(in context: Context, completion: @escaping @Sendable (Timeline<TopBirdEntry>) -> Void) {
         Task {
-            let entry = await TopBirdLoader.load(windowMinutes: Self.windowMinutes)
+            let entry = await load()
             let window = Double(Self.windowMinutes) * 60
             var entries = [entry]
             // The system can put off a refresh. Once a result is a whole
@@ -43,5 +43,13 @@ struct WatchTopBirdProvider: TimelineProvider {
             // server's network would otherwise spend the day's refreshes.
             completion(Timeline(entries: entries, policy: .after(entry.date.addingTimeInterval(window))))
         }
+    }
+
+    /// The demo shows sample birds here as it does in the watch app.
+    private func load() async -> TopBirdEntry {
+        if WatchSettings.stored().demoMode {
+            return .sample
+        }
+        return await TopBirdLoader.load(windowMinutes: Self.windowMinutes)
     }
 }
