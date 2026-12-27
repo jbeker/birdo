@@ -53,6 +53,16 @@ Upload fastlane/screenshots to the version being prepared in App Store Connect
 
 Upload listing text, review notes, categories, and age rating (no build, no submission)
 
+### ios beta
+
+```sh
+[bundle exec] fastlane ios beta
+```
+
+Build and upload to TestFlight for internal testers, without submitting for review
+
+`fastlane submit` can send the same build to App Review later.
+
 ### ios release
 
 ```sh
