@@ -90,6 +90,37 @@ def submit_build(api_key, version, build_number)
   )
 end
 
+# Builds the iPhone app with its widget and watch app, and uploads it to
+# TestFlight. Returns the version and build number.
+def build_and_upload(api_key)
+  build_number = latest_testflight_build_number(api_key: api_key, app_identifier: APP_IDENTIFIER) + 1
+  UI.message("Building #{APP_IDENTIFIER} build #{build_number}")
+
+  # The build number is passed at build time rather than written to the
+  # project; uses the Xcode account on this Mac for automatic signing.
+  ipa = build_app(
+    project: "birdo.xcodeproj",
+    scheme: "birdoiOS",
+    configuration: "Release",
+    export_method: "app-store",
+    output_directory: "build/release",
+    derived_data_path: "build/release-derived",
+    xcargs: "-allowProvisioningUpdates CURRENT_PROJECT_VERSION=#{build_number}",
+    export_xcargs: "-allowProvisioningUpdates"
+  )
+  version = get_ipa_info_plist_value(ipa: ipa, key: "CFBundleShortVersionString")
+
+  # Waits until App Store Connect has processed the build, so it can be
+  # tested, or attached to a version.
+  upload_to_testflight(
+    api_key: api_key,
+    ipa: ipa,
+    skip_waiting_for_build_processing: false,
+    distribute_external: false
+  )
+  [version, build_number]
+end
+
 platform :ios do
   desc "Capture App Store screenshots on every device in the Snapfile, then on Apple Watch"
   desc "Limit to some devices with devices:\"iPhone Duo,Apple Watch Series 12 (46mm)\""
@@ -160,6 +191,13 @@ platform :ios do
     )
   end
 
+  desc "Build and upload to TestFlight for internal testers, without submitting for review"
+  desc "`fastlane submit` can send the same build to App Review later."
+  lane :beta do
+    version, build_number = build_and_upload(connect_api_key)
+    UI.success("#{version} (#{build_number}) is on TestFlight")
+  end
+
   desc "Build, upload, attach metadata and screenshots, and submit for review"
   desc "Run `fastlane screenshots` first. Approval leaves the app pending manual release."
   lane :release do
@@ -171,32 +209,7 @@ platform :ios do
     end
 
     api_key = connect_api_key
-    build_number = latest_testflight_build_number(api_key: api_key, app_identifier: APP_IDENTIFIER) + 1
-    UI.message("Building #{APP_IDENTIFIER} build #{build_number}")
-
-    # The build number is passed at build time rather than written to the
-    # project; uses the Xcode account on this Mac for automatic signing.
-    ipa = build_app(
-      project: "birdo.xcodeproj",
-      scheme: "birdoiOS",
-      configuration: "Release",
-      export_method: "app-store",
-      output_directory: "build/release",
-      derived_data_path: "build/release-derived",
-      xcargs: "-allowProvisioningUpdates CURRENT_PROJECT_VERSION=#{build_number}",
-      export_xcargs: "-allowProvisioningUpdates"
-    )
-    version = get_ipa_info_plist_value(ipa: ipa, key: "CFBundleShortVersionString")
-
-    # Waits until App Store Connect has processed the build, so it can be
-    # attached to the version below.
-    upload_to_testflight(
-      api_key: api_key,
-      ipa: ipa,
-      skip_waiting_for_build_processing: false,
-      distribute_external: false
-    )
-
+    version, build_number = build_and_upload(api_key)
     submit_build(api_key, version, build_number)
   end
 
