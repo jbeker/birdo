@@ -129,6 +129,7 @@ platform :ios do
     FileUtils.mkdir_p(File.dirname(WATCH_FACE_SCREENSHOT))
     # Without the mask option the display's rounded corners may be cut out.
     sh("xcrun", "simctl", "io", simulator.udid, "screenshot", "--mask=ignored", WATCH_FACE_SCREENSHOT)
+    sh("xcrun", "swift", File.expand_path("remove_alpha.swift", __dir__), WATCH_FACE_SCREENSHOT)
     include_watch_face(device)
   end
 
