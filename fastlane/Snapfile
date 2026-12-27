@@ -1,7 +1,8 @@
 # App Store screenshots: `bundle exec fastlane screenshots`
 #
 # One simulator per screenshot size App Store Connect asks for. Names must
-# match simulators that exist (xcrun simctl list devices).
+# match simulators that exist (xcrun simctl list devices). The Apple Watch is
+# not listed here: it needs another scheme, which the `screenshots` lane sets.
 devices([
   "iPhone 18 Pro Max",      # 6.9" iPhone
   "iPhone Duo",             # required from April 2027

@@ -1,0 +1,6 @@
+birdo is now on Apple Watch.
+
+• See the bird heard most often in the last 30 minutes on your watch face with the new Most Heard complication.
+• Follow the day hour by hour with the Today complication, or the last half hour with Recent Activity.
+• Open the watch app for every species heard so far today.
+• Widgets that look back over different lengths of time no longer mix up their results when your server is unreachable.

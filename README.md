@@ -17,10 +17,11 @@ birdo mirrors the "currently hearing" section of the BirdNET-Go dashboard in a c
 - **Connection status** at a glance, with automatic reconnection and backoff
 - **Native SwiftUI** throughout — no webview
 - **iOS companion** with the same live list, plus a **"Most Heard" widget** for the Home Screen, Lock Screen, and StandBy
+- **Apple Watch app** with today's list, plus "Most Heard", "Today", and "Recent Activity" complications
 
 ## Requirements
 
-- macOS 26 or iOS 26 or later
+- macOS 26, iOS 26, or watchOS 26 or later
 - A running [BirdNET-Go](https://github.com/tphakala/birdnet-go) instance reachable from your device (v2 API)
 
 ## Getting started
@@ -42,6 +43,24 @@ The `birdoiOS` scheme builds the iPhone and iPad app together with its widget ex
 
 The widget reads the server URL from an App Group shared with the app, so add the widget after connecting the app once.
 
+### Apple Watch
+
+The watch app installs with the iPhone app and lists the species heard today. It has no settings: the iPhone sends it the server address, so connect the iPhone app first.
+
+The **Most Heard** complication shows the bird detected most often in the last 30 minutes and refreshes about that often:
+
+- **Rectangular** lists the top three birds, with counts where they fit.
+- **Corner** and **inline** show the bird's name. Long names lose their leading words when space is short, so "White-throated Sparrow" becomes "Sparrow". Names in other languages are cut off at the end instead.
+- **Circular** puts the name on the curved text around the top slot of faces such as Infograph. Other circular slots have no room for a name and show only a symbol.
+
+**Today** shows how many species were heard since midnight. Rectangular adds a chart of detections in each hour of the day.
+
+**Recent Activity** shows how many detections there were in the last 30 minutes, and from how many species. Rectangular adds the top two birds.
+
+All three come in the same four styles, refresh about every 30 minutes, and open the watch app when tapped.
+
+The watch contacts the server itself, over the iPhone's connection, Wi-Fi, or cellular. When it cannot reach the server, the complications keep the last result and mark it as old.
+
 ## How it works
 
 birdo talks to six BirdNET-Go v2 API endpoints:
@@ -53,13 +72,13 @@ birdo talks to six BirdNET-Go v2 API endpoints:
 | `GET /api/v2/audio/{id}` | Recorded clip for a detection |
 | `GET /api/v2/detections/recent` | Seeds clip IDs at launch |
 | `GET /api/v2/detections?queryType=hourly` | Widget: detections for the hours covering its window |
-| `GET /api/v2/analytics/species/daily` | Today tab: per-species counts for the current day |
+| `GET /api/v2/analytics/species/daily` | Today tab, watch app, and Today complication: per-species counts for the current day |
 
 The Mac app is sandboxed with only the outgoing-network entitlement; the iOS app and widget share an App Group for the server URL and cached species photos. Bird photos come from your BirdNET-Go server, which sources them from providers such as [Avicommons](https://avicommons.org); hover over a photo to see its credit.
 
 ## Tests
 
-`sharedTests` covers the widget's window and ranking logic and the Today tab's query helpers without a server:
+`sharedTests` covers the widget's window, ranking, and caching logic, the Today tab's query helpers, and the watch's settings and name shortening without a server:
 
 ```sh
 xcodebuild -project birdo.xcodeproj -scheme sharedTests -destination 'platform=macOS' test

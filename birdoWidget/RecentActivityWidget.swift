@@ -120,7 +120,7 @@ struct RecentActivityWidgetView: View {
             Text("Nothing heard in the last \(entry.windowMinutes) min")
                 .font(.system(size: 11, weight: .semibold))
             if let headline = entry.headline {
-                Text("Last: \(headline.commonName) at \(TopBirdEntry.timeText(headline.lastHeard))")
+                Text("Last: \(headline.commonName) at \(entry.timeText(headline.lastHeard))")
                     .font(.system(size: 11))
                     .foregroundStyle(.secondary)
             }

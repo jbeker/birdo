@@ -21,9 +21,21 @@ For _fastlane_ installation instructions, see [Installing _fastlane_](https://do
 [bundle exec] fastlane ios screenshots
 ```
 
-Capture App Store screenshots on every device in the Snapfile
+Capture App Store screenshots on every device in the Snapfile, then on Apple Watch
 
-Limit to some devices with devices:"iPhone Duo,iPad Pro 13-inch (M5)"
+Limit to some devices with devices:"iPhone Duo,Apple Watch Series 12 (46mm)"
+
+### ios watch_face
+
+```sh
+[bundle exec] fastlane ios watch_face
+```
+
+Save a picture of the watch face showing the complications
+
+First run `fastlane screenshots`, then add birdo's complications to the face in the watch simulator.
+
+Uses the default watch; choose another with device:"Apple Watch Ultra 4 (49mm)"
 
 ### ios upload_screenshots
 

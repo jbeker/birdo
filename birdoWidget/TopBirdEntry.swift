@@ -6,34 +6,6 @@
 import UIKit
 import WidgetKit
 
-/// Last successful widget fetch, kept in the app group so the widget can
-/// keep showing something when the server is unreachable.
-struct WidgetSnapshot: Codable {
-    var asOf: Date
-    var windowMinutes: Int
-    var ranked: [DetectionQuery.SpeciesCount]
-    /// Most recent species overall, used when `ranked` is empty.
-    var fallback: DetectionQuery.SpeciesCount?
-
-    var headline: DetectionQuery.SpeciesCount? { ranked.first ?? fallback }
-
-    private static var fileURL: URL {
-        let directory = AppGroup.containerURL
-            ?? FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
-        return directory.appending(path: "widget-last.json")
-    }
-
-    static func load() -> WidgetSnapshot? {
-        guard let data = try? Data(contentsOf: fileURL) else { return nil }
-        return try? JSONDecoder().decode(WidgetSnapshot.self, from: data)
-    }
-
-    func save() {
-        guard let data = try? JSONEncoder().encode(self) else { return }
-        try? data.write(to: Self.fileURL, options: .atomic)
-    }
-}
-
 struct TopBirdEntry: TimelineEntry {
     enum State {
         case unconfigured   // no server saved yet
@@ -82,7 +54,7 @@ struct TopBirdEntry: TimelineEntry {
             DetectionQuery.SpeciesCount(scientificName: "Cyanocitta cristata", commonName: "Blue Jay",
                                         count: 3, lastHeard: now.addingTimeInterval(-500)),
         ]
-        let snapshot = WidgetSnapshot(asOf: now, windowMinutes: 15, ranked: ranked, fallback: nil)
+        let snapshot = WidgetSnapshot(server: "", asOf: now, windowMinutes: 15, ranked: ranked, fallback: nil)
         return TopBirdEntry(date: now, snapshot: snapshot, image: nil, isStale: false,
                             host: "birdnet.example.com", windowMinutes: 15)
     }
@@ -108,7 +80,7 @@ struct TopBirdEntry: TimelineEntry {
             DetectionQuery.SpeciesCount(scientificName: name.0, commonName: name.1, count: name.2,
                                         lastHeard: now.addingTimeInterval(-Double(index) * 60))
         }
-        let snapshot = WidgetSnapshot(asOf: now, windowMinutes: 15, ranked: ranked, fallback: nil)
+        let snapshot = WidgetSnapshot(server: "", asOf: now, windowMinutes: 15, ranked: ranked, fallback: nil)
         return TopBirdEntry(date: now, snapshot: snapshot, image: nil, isStale: false,
                             host: "birdnet.example.com", windowMinutes: 15)
     }
@@ -118,7 +90,7 @@ struct TopBirdEntry: TimelineEntry {
         let fallback = DetectionQuery.SpeciesCount(scientificName: "Cardinalis cardinalis",
                                                    commonName: "Northern Cardinal", count: 1,
                                                    lastHeard: now.addingTimeInterval(-3600))
-        let snapshot = WidgetSnapshot(asOf: now, windowMinutes: 15, ranked: [], fallback: fallback)
+        let snapshot = WidgetSnapshot(server: "", asOf: now, windowMinutes: 15, ranked: [], fallback: fallback)
         return TopBirdEntry(date: now, snapshot: snapshot, image: nil, isStale: false,
                             host: "birdnet.example.com", windowMinutes: 15)
     }

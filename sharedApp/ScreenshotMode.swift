@@ -27,6 +27,7 @@ enum ScreenshotMode {
     /// Credit line for the bundled photos.
     static let photoCredit = "Adam Jackson (CC0) via Avicommons"
 
+    #if !os(watchOS)
     /// Tab to open at launch; `-ScreenshotTab today` selects Today so each
     /// tab can be captured without the UI test tapping anything.
     static var initialTab: AppTab {
@@ -35,6 +36,7 @@ enum ScreenshotMode {
         }
         return .today
     }
+    #endif
 
     private struct Species {
         let common: String
@@ -91,11 +93,17 @@ enum ScreenshotMode {
     }
 
     /// Today's tally, most detections first. Last-heard times fall before
-    /// the 9:41 status bar the screenshots use.
-    static let dailySummary: [DailySpeciesSummary] = {
+    /// the 9:41 status bar the screenshots use. A watch simulator's clock
+    /// cannot be set, so there they fall before the current time instead.
+    static var dailySummary: [DailySpeciesSummary] {
         let counts = [212, 168, 131, 97, 84, 66, 51, 38, 27, 19, 12, 7]
         let lastHeard = ["09:40:12", "09:39:55", "09:38:41", "09:37:03", "09:31:47", "09:26:30",
                          "09:18:09", "09:02:44", "08:51:16", "08:12:58", "07:45:21", "07:03:37"]
+        #if os(watchOS)
+        let shownTimes = lastHeard.map { shifted($0, to: Date()) }
+        #else
+        let shownTimes = lastHeard
+        #endif
         return species.indices.map { index in
             DailySpeciesSummary(
                 scientificName: species[index].scientific,
@@ -103,9 +111,23 @@ enum ScreenshotMode {
                 speciesCode: species[index].code,
                 count: counts[index],
                 maxConfidence: 0.95,
-                latestHeard: lastHeard[index],
+                latestHeard: shownTimes[index],
                 thumbnailURL: nil  // photos come from photoURL(for:)
             )
         }
-    }()
+    }
+
+    #if os(watchOS)
+    /// Moves a sample time from before 9:41 to as long before `now`. Soon
+    /// after midnight the gaps shrink, so that every time stays in today.
+    private static func shifted(_ clock: String, to now: Date) -> String {
+        let parts = clock.split(separator: ":").compactMap { Int($0) }
+        let gap = (9 * 60 + 41) * 60 - (parts[0] * 3600 + parts[1] * 60 + parts[2])
+        let time = Calendar.current.dateComponents([.hour, .minute, .second], from: now)
+        let elapsed = (time.hour ?? 0) * 3600 + (time.minute ?? 0) * 60 + (time.second ?? 0)
+        let longestGap = 3 * 3600
+        let seconds = elapsed - gap * min(elapsed, longestGap) / longestGap
+        return String(format: "%02d:%02d:%02d", seconds / 3600, seconds / 60 % 60, seconds % 60)
+    }
+    #endif
 }
