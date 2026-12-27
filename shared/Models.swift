@@ -114,6 +114,7 @@ nonisolated struct DailySpeciesSummary: Codable, Identifiable, Equatable {
     var maxConfidence: Double?
     var latestHeard: String?      // HH:MM:SS, server local time
     var thumbnailURL: String?     // relative path, already percent-encoded
+    var hourlyCounts: [Int]? = nil  // 24 when present, midnight first
 
     var id: String { scientificName }
 
@@ -125,5 +126,6 @@ nonisolated struct DailySpeciesSummary: Codable, Identifiable, Equatable {
         case maxConfidence = "max_confidence"
         case latestHeard = "latest_heard"
         case thumbnailURL = "thumbnail_url"
+        case hourlyCounts = "hourly_counts"
     }
 }

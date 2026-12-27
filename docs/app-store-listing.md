@@ -7,7 +7,7 @@ The listing text lives in `fastlane/metadata/` and is uploaded by fastlane; edit
 | Command | What it does |
 |---|---|
 | `bundle exec fastlane screenshots` | Captures screenshots on every device in `fastlane/Snapfile`, then on Apple Watch |
-| `bundle exec fastlane watch_face` | Saves a picture of the watch face, once the complication has been added to it by hand |
+| `bundle exec fastlane watch_face` | Saves a picture of the watch face, once birdo's complications have been added to it by hand |
 | `bundle exec fastlane metadata` | Uploads listing text, review notes, categories, and age rating; no build, no submission |
 | `bundle exec fastlane release` | Builds the next build number, uploads it, waits for processing, attaches metadata and screenshots, and submits for review. Approval leaves the app pending manual release. |
 | `bundle exec fastlane submit` | Submits the latest processed build without rebuilding; for when `release` uploaded a build but submission failed |
@@ -55,10 +55,10 @@ Reviewers use a BirdNET-Go server that exists only for App Review. Its URL appea
 
 App Store Connect requires at least one Apple Watch screenshot, in one size used throughout. The `screenshots` lane captures the Today list on the Apple Watch Series 12 (46mm), 416 x 496 pixels, set by `WATCH_DEVICE` in the Fastfile. The clock shows the real time, because the simulator cannot override it on a watch.
 
-A UI test cannot set up a watch face, so the complication picture is taken by hand once:
+A UI test cannot set up a watch face, so the picture of the complications is taken by hand once:
 
 1. Run `bundle exec fastlane screenshots`. This installs the watch app in the simulator with sample birds.
-2. In the watch simulator, press and hold the watch face, choose Edit, and add birdo's Most Heard. Return to the face.
+2. In the watch simulator, press and hold the watch face, choose Edit, and add birdo's complications, with Most Heard in the most prominent place. Return to the face.
 3. Run `bundle exec fastlane watch_face`.
 
-The picture is saved in `fastlane/watch_face/` and added to the set again on every later capture. Take it again after changing the complication or `WATCH_DEVICE`; mixing sizes is not allowed.
+The picture is saved in `fastlane/watch_face/` and added to the set again on every later capture. Take it again after changing a complication or `WATCH_DEVICE`; mixing sizes is not allowed.

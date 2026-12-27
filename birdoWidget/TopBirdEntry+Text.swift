@@ -7,9 +7,9 @@
 
 import Foundation
 
-extension TopBirdEntry {
+extension TopBirdEntry.State {
     var messageTitle: String {
-        switch state {
+        switch self {
         case .unconfigured: String(localized: "Not set up")
         case .unavailable: String(localized: "Unreachable")
         case .quiet: String(localized: "Quiet")
@@ -18,16 +18,16 @@ extension TopBirdEntry {
     }
 
     var messageSymbol: String {
-        switch state {
+        switch self {
         case .unconfigured: "gearshape"
         case .unavailable: "wifi.exclamationmark"
         case .quiet, .ranked: "waveform"
         }
     }
 
-    /// Explanatory line for states other than a normal ranking.
-    var subtitle: String? {
-        switch state {
+    /// What is wrong and what to do, for the states with nothing to show.
+    func problem(host: String) -> String? {
+        switch self {
         case .unconfigured:
             #if os(watchOS)
             String(localized: "Open birdo on iPhone and on this watch.")
@@ -36,6 +36,21 @@ extension TopBirdEntry {
             #endif
         case .unavailable:
             String(localized: "Couldn't reach \(host).")
+        case .quiet, .ranked:
+            nil
+        }
+    }
+}
+
+extension TopBirdEntry {
+    var messageTitle: String { state.messageTitle }
+    var messageSymbol: String { state.messageSymbol }
+
+    /// Explanatory line for states other than a normal ranking.
+    var subtitle: String? {
+        switch state {
+        case .unconfigured, .unavailable:
+            state.problem(host: host)
         case .quiet:
             if let headline {
                 String(localized: "Quiet for \(windowMinutes) min · last heard \(Self.timeText(headline.lastHeard))")

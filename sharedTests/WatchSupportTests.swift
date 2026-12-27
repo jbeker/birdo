@@ -71,3 +71,51 @@ import Testing
         #expect(WidgetSnapshot.load(windowMinutes: 30, from: directory) == nil)
     }
 }
+
+@Suite struct TodaySnapshotTests {
+    private let asOf = Date(timeIntervalSince1970: 1_800_000_000)
+
+    private func row(_ name: String, count: Int, hourly: [Int]?) -> DailySpeciesSummary {
+        DailySpeciesSummary(scientificName: name, commonName: name, speciesCode: nil, count: count,
+                            maxConfidence: nil, latestHeard: nil, thumbnailURL: nil, hourlyCounts: hourly)
+    }
+
+    private func day(_ counts: [Int: Int]) -> [Int] {
+        (0..<24).map { counts[$0] ?? 0 }
+    }
+
+    @Test func addsUpTheHoursOfEverySpecies() {
+        let snapshot = TodaySnapshot(asOf: asOf, day: "2027-01-15", rows: [
+            row("A", count: 9, hourly: day([6: 4, 7: 5])),
+            row("B", count: 3, hourly: day([6: 3])),
+        ])
+        #expect(snapshot.speciesCount == 2)
+        #expect(snapshot.detectionCount == 12)
+        #expect(snapshot.hourly == day([6: 7, 7: 5]))
+        #expect(snapshot.busiestHour == 6)
+    }
+
+    @Test func toleratesMissingAndOddHours() {
+        let snapshot = TodaySnapshot(asOf: asOf, day: "2027-01-15", rows: [
+            row("A", count: 5, hourly: []),
+            row("B", count: 2, hourly: nil),
+            row("C", count: 1, hourly: Array(repeating: 0, count: 30)),
+        ])
+        #expect(snapshot.detectionCount == 8)
+        #expect(snapshot.hourly == day([:]))
+        #expect(snapshot.busiestHour == nil)
+    }
+
+    @Test func doesNotShowYesterdayAsToday() throws {
+        let directory = FileManager.default.temporaryDirectory
+            .appendingPathComponent("TodaySnapshotTests-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+
+        let snapshot = TodaySnapshot(asOf: asOf, day: "2027-01-15", rows: [row("A", count: 1, hourly: day([5: 1]))])
+        #expect(TodaySnapshot.load(day: "2027-01-15", from: directory) == nil)
+        snapshot.save(to: directory)
+        #expect(TodaySnapshot.load(day: "2027-01-15", from: directory) == snapshot)
+        #expect(TodaySnapshot.load(day: "2027-01-16", from: directory) == nil)
+    }
+}

@@ -10,5 +10,7 @@ import WidgetKit
 struct BirdoWatchWidgetBundle: WidgetBundle {
     var body: some Widget {
         WatchTopBirdWidget()
+        WatchTodayWidget()
+        WatchRecentActivityWidget()
     }
 }

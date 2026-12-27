@@ -14,6 +14,8 @@ WIDGETS
 
 APPLE WATCH
 • The Most Heard complication puts the bird heard most often in the last 30 minutes on your watch face.
+• Today shows how many species have been heard, with a chart of the day hour by hour.
+• Recent Activity counts detections and species in the last 30 minutes.
 • The watch app lists every species heard so far today, with counts and the time each was last heard.
 Connect birdo on your iPhone once, and your watch is set up too.
 

@@ -31,9 +31,9 @@ Limit to some devices with devices:"iPhone Duo,Apple Watch Series 12 (46mm)"
 [bundle exec] fastlane ios watch_face
 ```
 
-Save a picture of the watch face showing the complication
+Save a picture of the watch face showing the complications
 
-First run `fastlane screenshots`, then add birdo's Most Heard to the face in the watch simulator.
+First run `fastlane screenshots`, then add birdo's complications to the face in the watch simulator.
 
 Uses the default watch; choose another with device:"Apple Watch Ultra 4 (49mm)"
 

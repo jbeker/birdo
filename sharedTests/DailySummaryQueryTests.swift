@@ -78,6 +78,8 @@ private func row(_ scientific: String, _ common: String, count: Int, latest: Str
         #expect(rows[0].count == 273)
         #expect(rows[0].latestHeard == "09:52:40")
         #expect(rows[0].thumbnailURL == "/api/v2/media/image/Cyanocitta%20cristata")
+        #expect(rows[0].hourlyCounts?[6] == 97)
+        #expect(rows[1].hourlyCounts == [])
         #expect(rows[1].speciesCode == nil)
         #expect(URL(string: rows[1].thumbnailURL!, relativeTo: base)?.absoluteString
                 == "https://birds.example.com/api/v2/media/image/Hapithus%20saltator")

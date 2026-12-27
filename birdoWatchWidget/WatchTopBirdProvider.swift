@@ -2,7 +2,8 @@
 //  WatchTopBirdProvider.swift
 //  birdoWatchWidget
 //
-//  Timelines for the watch complications. TopBirdLoader does the fetching.
+//  Timelines for the Most Heard and Recent Activity complications.
+//  TopBirdLoader does the fetching.
 //
 
 import WidgetKit

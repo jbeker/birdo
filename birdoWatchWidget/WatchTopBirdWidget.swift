@@ -46,11 +46,11 @@ struct WatchTopBirdView: View {
     private var rectangular: some View {
         VStack(alignment: .leading, spacing: 1) {
             if entry.state == .ranked, let top = entry.ranked.first {
-                row(top)
+                WatchSpeciesCountRow(species: top)
                     .font(.headline)
                     .widgetAccentable()
                 ForEach(entry.ranked.dropFirst().prefix(entry.staleText == nil ? 2 : 1)) { species in
-                    row(species)
+                    WatchSpeciesCountRow(species: species)
                         .font(.caption)
                 }
             } else if let headline = entry.headline {
@@ -62,41 +62,13 @@ struct WatchTopBirdView: View {
                 Label("Last heard \(TopBirdEntry.timeText(headline.lastHeard))", systemImage: symbol)
                     .font(.caption)
             } else {
-                Label(entry.messageTitle, systemImage: symbol)
-                    .font(.headline)
-                    .widgetAccentable()
-                if let subtitle = entry.subtitle {
-                    Text(subtitle)
-                        .font(.caption2)
-                        .lineLimit(2)
-                }
+                WatchMessage(title: entry.messageTitle, symbol: symbol, subtitle: entry.subtitle)
             }
             if let stale = entry.staleText {
-                Label(stale, systemImage: "exclamationmark.triangle")
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
+                WatchStaleLabel(text: stale)
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        // Shown in the Smart Stack; watch faces remove it.
-        .containerBackground(Color(red: 0.08, green: 0.30, blue: 0.18).gradient, for: .widget)
-    }
-
-    /// Name and count, or the name alone when both do not fit.
-    private func row(_ species: DetectionQuery.SpeciesCount) -> some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: 6) {
-                Text(species.commonName)
-                Spacer(minLength: 0)
-                Text(species.count, format: .number)
-                    .monospacedDigit()
-            }
-            Text(species.commonName)
-                .minimumScaleFactor(0.7)
-        }
-        .lineLimit(1)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(species.commonName), \(species.count) detections")
+        .rectangularComplication()
     }
 
     private var corner: some View {

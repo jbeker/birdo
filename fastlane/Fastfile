@@ -118,8 +118,8 @@ platform :ios do
     end
   end
 
-  desc "Save a picture of the watch face showing the complication"
-  desc "First run `fastlane screenshots`, then add birdo's Most Heard to the face in the watch simulator."
+  desc "Save a picture of the watch face showing the complications"
+  desc "First run `fastlane screenshots`, then add birdo's complications to the face in the watch simulator."
   desc "Uses the default watch; choose another with device:\"Apple Watch Ultra 4 (49mm)\""
   lane :watch_face do |options|
     device = options[:device] || WATCH_DEVICE
