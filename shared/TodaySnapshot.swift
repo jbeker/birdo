@@ -8,6 +8,8 @@
 import Foundation
 
 nonisolated struct TodaySnapshot: Codable, Equatable {
+    /// Address of the server the result came from.
+    var server: String
     var asOf: Date
     /// Server day described, as YYYY-MM-DD.
     var day: String
@@ -16,7 +18,8 @@ nonisolated struct TodaySnapshot: Codable, Equatable {
     /// Detections of every species in each hour, midnight first.
     var hourly: [Int]
 
-    init(asOf: Date, day: String, rows: [DailySpeciesSummary]) {
+    init(server: String, asOf: Date, day: String, rows: [DailySpeciesSummary]) {
+        self.server = server
         self.asOf = asOf
         self.day = day
         speciesCount = rows.count
@@ -42,11 +45,12 @@ nonisolated struct TodaySnapshot: Codable, Equatable {
         directory.appendingPathComponent("widget-today.json")
     }
 
-    /// The saved result, unless it describes a day other than `day`.
-    static func load(day: String, from directory: URL = WidgetSnapshot.defaultDirectory) -> TodaySnapshot? {
+    /// The saved result, unless it describes another day or came from
+    /// another server.
+    static func load(day: String, server: String, from directory: URL = WidgetSnapshot.defaultDirectory) -> TodaySnapshot? {
         guard let data = try? Data(contentsOf: fileURL(in: directory)),
               let saved = try? JSONDecoder().decode(TodaySnapshot.self, from: data),
-              saved.day == day
+              saved.day == day, saved.server == server
         else { return nil }
         return saved
     }

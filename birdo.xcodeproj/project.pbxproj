@@ -110,8 +110,8 @@
 		B1AD000000000000000001B9 /* Exceptions for "birdoWidget" folder in "birdoWatchWidget" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
-				"TopBirdEntry+Text.swift",
 				TopBirdEntry.swift,
+				"TopBirdEntry+Text.swift",
 				TopBirdLoader.swift,
 			);
 			target = B1AD000000000000000001D2 /* birdoWatchWidget */;
@@ -536,6 +536,10 @@
 					B1AD000000000000000000D3 = {
 						CreatedOnToolsVersion = 27.0;
 					};
+					B1AD000000000000000000D4 = {
+						CreatedOnToolsVersion = 27.2;
+						TestTargetID = B1AD000000000000000000D1;
+					};
 					B1AD000000000000000001D1 = {
 						CreatedOnToolsVersion = 27.2;
 					};
@@ -545,10 +549,6 @@
 					B1AD000000000000000001D3 = {
 						CreatedOnToolsVersion = 27.2;
 						TestTargetID = B1AD000000000000000001D1;
-					};
-					B1AD000000000000000000D4 = {
-						CreatedOnToolsVersion = 27.2;
-						TestTargetID = B1AD000000000000000000D1;
 					};
 				};
 			};

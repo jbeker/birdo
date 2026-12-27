@@ -54,7 +54,7 @@ struct TopBirdEntry: TimelineEntry {
             DetectionQuery.SpeciesCount(scientificName: "Cyanocitta cristata", commonName: "Blue Jay",
                                         count: 3, lastHeard: now.addingTimeInterval(-500)),
         ]
-        let snapshot = WidgetSnapshot(asOf: now, windowMinutes: 15, ranked: ranked, fallback: nil)
+        let snapshot = WidgetSnapshot(server: "", asOf: now, windowMinutes: 15, ranked: ranked, fallback: nil)
         return TopBirdEntry(date: now, snapshot: snapshot, image: nil, isStale: false,
                             host: "birdnet.example.com", windowMinutes: 15)
     }
@@ -80,7 +80,7 @@ struct TopBirdEntry: TimelineEntry {
             DetectionQuery.SpeciesCount(scientificName: name.0, commonName: name.1, count: name.2,
                                         lastHeard: now.addingTimeInterval(-Double(index) * 60))
         }
-        let snapshot = WidgetSnapshot(asOf: now, windowMinutes: 15, ranked: ranked, fallback: nil)
+        let snapshot = WidgetSnapshot(server: "", asOf: now, windowMinutes: 15, ranked: ranked, fallback: nil)
         return TopBirdEntry(date: now, snapshot: snapshot, image: nil, isStale: false,
                             host: "birdnet.example.com", windowMinutes: 15)
     }
@@ -90,7 +90,7 @@ struct TopBirdEntry: TimelineEntry {
         let fallback = DetectionQuery.SpeciesCount(scientificName: "Cardinalis cardinalis",
                                                    commonName: "Northern Cardinal", count: 1,
                                                    lastHeard: now.addingTimeInterval(-3600))
-        let snapshot = WidgetSnapshot(asOf: now, windowMinutes: 15, ranked: [], fallback: fallback)
+        let snapshot = WidgetSnapshot(server: "", asOf: now, windowMinutes: 15, ranked: [], fallback: fallback)
         return TopBirdEntry(date: now, snapshot: snapshot, image: nil, isStale: false,
                             host: "birdnet.example.com", windowMinutes: 15)
     }

@@ -56,7 +56,6 @@
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "B1AD000000000000000001D1"
             BuildableName = "birdoWatch.app"
-            BlueprintName = "birdoWatch"
             ReferencedContainer = "container:birdo.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>

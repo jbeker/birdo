@@ -19,14 +19,14 @@ struct WatchTodayEntry: TimelineEntry {
     /// "as of" text when showing old data, nil when fresh.
     var staleText: String? {
         guard isStale, let snapshot else { return nil }
-        return String(localized: "as of \(TopBirdEntry.timeText(snapshot.asOf))")
+        return String(localized: "as of \(HeardTime.text(snapshot.asOf, now: date))")
     }
 
     /// Sample data for the gallery, placeholders, and the demo. The totals
     /// match the demo list in the watch app.
     static var sample: WatchTodayEntry {
         let now = Date()
-        var snapshot = TodaySnapshot(asOf: now, day: DailySummaryQuery.dateString(for: now), rows: [])
+        var snapshot = TodaySnapshot(server: "", asOf: now, day: DailySummaryQuery.dateString(for: now), rows: [])
         snapshot.speciesCount = 12
         snapshot.hourly.replaceSubrange(4..<10, with: [14, 96, 248, 231, 187, 126])
         snapshot.detectionCount = snapshot.hourly.reduce(0, +)
@@ -82,11 +82,11 @@ struct WatchTodayProvider: TimelineProvider {
         let day = DailySummaryQuery.dateString(for: now)
         do {
             let rows = try await DailySummaryQuery.fetch(base: base, day: day, session: TopBirdLoader.session)
-            let snapshot = TodaySnapshot(asOf: now, day: day, rows: rows)
+            let snapshot = TodaySnapshot(server: base.absoluteString, asOf: now, day: day, rows: rows)
             snapshot.save()
             return WatchTodayEntry(date: now, snapshot: snapshot)
         } catch {
-            return WatchTodayEntry(date: now, snapshot: .load(day: day), isStale: true,
+            return WatchTodayEntry(date: now, snapshot: .load(day: day, server: base.absoluteString), isStale: true,
                                    host: base.host() ?? base.absoluteString)
         }
     }

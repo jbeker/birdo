@@ -63,7 +63,7 @@ struct WatchRecentActivityView: View {
                         .minimumScaleFactor(0.7)
                     // Three lines fit; the age of the data matters more.
                     if entry.staleText == nil {
-                        Text("Last heard \(TopBirdEntry.timeText(last.lastHeard))")
+                        Text("Last heard \(entry.timeText(last.lastHeard))")
                             .font(.caption)
                     }
                 }

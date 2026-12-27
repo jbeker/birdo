@@ -53,7 +53,7 @@ extension TopBirdEntry {
             state.problem(host: host)
         case .quiet:
             if let headline {
-                String(localized: "Quiet for \(windowMinutes) min · last heard \(Self.timeText(headline.lastHeard))")
+                String(localized: "Quiet for \(windowMinutes) min · last heard \(timeText(headline.lastHeard))")
             } else {
                 String(localized: "Nothing heard in the last \(windowMinutes) min")
             }
@@ -68,7 +68,7 @@ extension TopBirdEntry {
             nil
         case .quiet:
             if let headline {
-                String(localized: "last \(Self.timeText(headline.lastHeard))")
+                String(localized: "last \(timeText(headline.lastHeard))")
             } else {
                 String(localized: "quiet")
             }
@@ -80,7 +80,7 @@ extension TopBirdEntry {
     /// "as of" text when showing cached data, nil when fresh.
     var staleText: String? {
         guard isStale, state != .unavailable else { return nil }
-        return String(localized: "as of \(Self.timeText(asOf))")
+        return String(localized: "as of \(timeText(asOf))")
     }
 
     /// Detections across every species in the window.
@@ -88,7 +88,9 @@ extension TopBirdEntry {
         ranked.reduce(0) { $0 + $1.count }
     }
 
-    static func timeText(_ date: Date) -> String {
-        date.formatted(date: .omitted, time: .shortened)
+    /// A time as read when this entry is on screen, with the day if it is
+    /// not the same one.
+    func timeText(_ time: Date) -> String {
+        HeardTime.text(time, now: date)
     }
 }

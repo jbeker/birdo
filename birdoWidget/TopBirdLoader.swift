@@ -38,12 +38,13 @@ enum TopBirdLoader {
             let since = now.addingTimeInterval(-Double(window) * 60)
             let ranked = DetectionQuery.rank(detections, since: since, parser: parser)
             let fallback = ranked.isEmpty ? DetectionQuery.mostRecent(detections, parser: parser) : nil
-            let snapshot = WidgetSnapshot(asOf: now, windowMinutes: window, ranked: ranked, fallback: fallback)
+            let snapshot = WidgetSnapshot(server: base.absoluteString, asOf: now, windowMinutes: window,
+                                          ranked: ranked, fallback: fallback)
             snapshot.save()
             return TopBirdEntry(date: now, snapshot: snapshot, image: await image(snapshot, base, true),
                                 isStale: false, host: host, windowMinutes: window)
         } catch {
-            guard let cached = WidgetSnapshot.load(windowMinutes: window) else {
+            guard let cached = WidgetSnapshot.load(windowMinutes: window, server: base.absoluteString) else {
                 return TopBirdEntry(date: now, snapshot: nil, image: nil, isStale: true,
                                     host: host, windowMinutes: window, state: .unavailable)
             }

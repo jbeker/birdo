@@ -50,7 +50,7 @@ The watch app installs with the iPhone app and lists the species heard today. It
 The **Most Heard** complication shows the bird detected most often in the last 30 minutes and refreshes about that often:
 
 - **Rectangular** lists the top three birds, with counts where they fit.
-- **Corner** and **inline** show the bird's name. Long names lose their leading words when space is short, so "White-throated Sparrow" becomes "Sparrow".
+- **Corner** and **inline** show the bird's name. Long names lose their leading words when space is short, so "White-throated Sparrow" becomes "Sparrow". Names in other languages are cut off at the end instead.
 - **Circular** puts the name on the curved text around the top slot of faces such as Infograph. Other circular slots have no room for a name and show only a symbol.
 
 **Today** shows how many species were heard since midnight. Rectangular adds a chart of detections in each hour of the day.

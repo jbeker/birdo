@@ -21,6 +21,21 @@ import Testing
         #expect(BirdName.fitting("Blue Jay", limit: 0) == "Jay")
         #expect(BirdName.fitting("", limit: 5) == "")
     }
+
+    /// The kind of bird comes first in French and Spanish.
+    @Test func cutsOtherLanguagesAtTheEnd() {
+        #expect(BirdName.fitting("Mésange charbonnière", limit: 18) == "Mésange charbonni…")
+        #expect(BirdName.fitting("Carbonero garrapinos", limit: 11) == "Carbonero…")
+        #expect(BirdName.fitting("Mésange bleue", limit: 18) == "Mésange bleue")
+    }
+
+    @Test func findsTheKindInEnglishNamesOnly() {
+        #expect(BirdName.kind(of: "Eastern Screech-Owl") == "Screech-Owl")
+        #expect(BirdName.kind(of: "Chuck-will’s-widow") == "Chuck-will’s-widow")
+        #expect(BirdName.kind(of: "Mésange charbonnière") == nil)
+        #expect(BirdName.kind(of: "Not set up") == nil)
+        #expect(BirdName.kind(of: "") == nil)
+    }
 }
 
 @Suite struct WatchSettingsTests {
@@ -58,7 +73,7 @@ import Testing
         defer { try? FileManager.default.removeItem(at: directory) }
 
         func snapshot(_ minutes: Int, _ name: String) -> WidgetSnapshot {
-            WidgetSnapshot(asOf: Date(timeIntervalSince1970: 1_800_000_000), windowMinutes: minutes,
+            WidgetSnapshot(server: "https://a.example.com", asOf: Date(timeIntervalSince1970: 1_800_000_000), windowMinutes: minutes,
                            ranked: [.init(scientificName: name, commonName: name, count: 1,
                                           lastHeard: Date(timeIntervalSince1970: 1_799_999_000))],
                            fallback: nil)
@@ -66,14 +81,16 @@ import Testing
         let ten = snapshot(10, "Ten"), sixty = snapshot(60, "Sixty")
         ten.save(to: directory)
         sixty.save(to: directory)
-        #expect(WidgetSnapshot.load(windowMinutes: 10, from: directory) == ten)
-        #expect(WidgetSnapshot.load(windowMinutes: 60, from: directory) == sixty)
-        #expect(WidgetSnapshot.load(windowMinutes: 30, from: directory) == nil)
+        #expect(WidgetSnapshot.load(windowMinutes: 10, server: ten.server, from: directory) == ten)
+        #expect(WidgetSnapshot.load(windowMinutes: 60, server: ten.server, from: directory) == sixty)
+        #expect(WidgetSnapshot.load(windowMinutes: 30, server: ten.server, from: directory) == nil)
+        #expect(WidgetSnapshot.load(windowMinutes: 10, server: "https://b.example.com", from: directory) == nil)
     }
 }
 
 @Suite struct TodaySnapshotTests {
     private let asOf = Date(timeIntervalSince1970: 1_800_000_000)
+    private let server = "https://a.example.com"
 
     private func row(_ name: String, count: Int, hourly: [Int]?) -> DailySpeciesSummary {
         DailySpeciesSummary(scientificName: name, commonName: name, speciesCode: nil, count: count,
@@ -85,7 +102,7 @@ import Testing
     }
 
     @Test func addsUpTheHoursOfEverySpecies() {
-        let snapshot = TodaySnapshot(asOf: asOf, day: "2027-01-15", rows: [
+        let snapshot = TodaySnapshot(server: server, asOf: asOf, day: "2027-01-15", rows: [
             row("A", count: 9, hourly: day([6: 4, 7: 5])),
             row("B", count: 3, hourly: day([6: 3])),
         ])
@@ -96,7 +113,7 @@ import Testing
     }
 
     @Test func toleratesMissingAndOddHours() {
-        let snapshot = TodaySnapshot(asOf: asOf, day: "2027-01-15", rows: [
+        let snapshot = TodaySnapshot(server: server, asOf: asOf, day: "2027-01-15", rows: [
             row("A", count: 5, hourly: []),
             row("B", count: 2, hourly: nil),
             row("C", count: 1, hourly: Array(repeating: 0, count: 30)),
@@ -112,10 +129,41 @@ import Testing
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: directory) }
 
-        let snapshot = TodaySnapshot(asOf: asOf, day: "2027-01-15", rows: [row("A", count: 1, hourly: day([5: 1]))])
-        #expect(TodaySnapshot.load(day: "2027-01-15", from: directory) == nil)
+        let snapshot = TodaySnapshot(server: server, asOf: asOf, day: "2027-01-15", rows: [row("A", count: 1, hourly: day([5: 1]))])
+        #expect(TodaySnapshot.load(day: "2027-01-15", server: server, from: directory) == nil)
         snapshot.save(to: directory)
-        #expect(TodaySnapshot.load(day: "2027-01-15", from: directory) == snapshot)
-        #expect(TodaySnapshot.load(day: "2027-01-16", from: directory) == nil)
+        #expect(TodaySnapshot.load(day: "2027-01-15", server: server, from: directory) == snapshot)
+        #expect(TodaySnapshot.load(day: "2027-01-16", server: server, from: directory) == nil)
+        #expect(TodaySnapshot.load(day: "2027-01-15", server: "https://b.example.com", from: directory) == nil)
+    }
+}
+
+@Suite struct HeardTimeTests {
+    private let calendar: Calendar = {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "America/New_York")!
+        return calendar
+    }()
+
+    private func text(_ day: Int, _ hour: Int, now: (day: Int, hour: Int)) throws -> String {
+        func date(_ day: Int, _ hour: Int) throws -> Date {
+            try #require(calendar.date(from: DateComponents(year: 2026, month: 12, day: day, hour: hour, minute: 14)))
+        }
+        return HeardTime.text(try date(day, hour), now: try date(now.day, now.hour), calendar: calendar,
+                              locale: Locale(identifier: "en_US"))
+            .replacingOccurrences(of: "\u{202F}", with: " ")
+    }
+
+    @Test func timeAloneOnTheSameDay() throws {
+        #expect(try text(27, 15, now: (27, 16)) == "3:14 PM")
+    }
+
+    @Test func addsTheDayOnceItHasEnded() throws {
+        #expect(try text(25, 15, now: (27, 16)) == "Fri 3:14 PM")
+        #expect(try text(26, 23, now: (27, 0)) == "Sat 11:14 PM")
+    }
+
+    @Test func dateAloneAfterAWeek() throws {
+        #expect(try text(20, 15, now: (27, 16)) == "Dec 20")
     }
 }

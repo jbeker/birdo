@@ -59,7 +59,7 @@ struct WatchTopBirdView: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                     .widgetAccentable()
-                Label("Last heard \(TopBirdEntry.timeText(headline.lastHeard))", systemImage: symbol)
+                Label("Last heard \(entry.timeText(headline.lastHeard))", systemImage: symbol)
                     .font(.caption)
             } else {
                 WatchMessage(title: entry.messageTitle, symbol: symbol, subtitle: entry.subtitle)
@@ -105,7 +105,9 @@ struct WatchTopBirdView: View {
                 Label("\(title) · \(detail)", systemImage: symbol)
             }
             Label(title, systemImage: symbol)
-            Label(BirdName.fitting(title, limit: 0), systemImage: symbol)
+            if let kind = BirdName.kind(of: title) {
+                Label(kind, systemImage: symbol)
+            }
         }
         .containerBackground(for: .widget) { }
     }
@@ -122,7 +124,7 @@ struct WatchTopBirdView: View {
         guard let headline = entry.headline else { return nil }
         switch entry.state {
         case .ranked: return headline.count.formatted()
-        case .quiet: return String(localized: "last \(TopBirdEntry.timeText(headline.lastHeard))")
+        case .quiet: return String(localized: "last \(entry.timeText(headline.lastHeard))")
         case .unconfigured, .unavailable: return nil
         }
     }
