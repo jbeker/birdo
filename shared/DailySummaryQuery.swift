@@ -10,7 +10,7 @@ import Foundation
 
 nonisolated enum DailySummaryQuery {
     /// Server day containing `date`, as YYYY-MM-DD in `calendar`. The server's
-    /// local day is assumed to match the device's, as elsewhere in the app.
+    /// local day is assumed to match the device's.
     static func dateString(for date: Date, calendar: Calendar = .current) -> String {
         let parts = calendar.dateComponents([.year, .month, .day], from: date)
         return String(format: "%04d-%02d-%02d", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)

@@ -30,34 +30,47 @@ private func detection(_ id: Int, _ scientific: String, _ common: String, at whe
         scientificName: scientific, commonName: common, speciesCode: nil, confidence: 0.9)
 }
 
-@Suite struct HourRangeTests {
-    @Test func windowInsideOneHour() {
-        let ranges = DetectionQuery.hourRanges(now: date(2026, 9, 13, 15, 50), windowMinutes: 15, calendar: eastern)
-        #expect(ranges == [.init(date: "2026-09-13", hour: 15, duration: 1)])
+@Suite struct DetectionRequestTests {
+    /// The server's own date for every moment in the window has to be asked
+    /// for, wherever the server is.
+    @Test(arguments: [-12, -5, 0, 1, 14])
+    func daysCoverTheWindowInEveryTimeZone(offset: Int) {
+        var server = Calendar(identifier: .gregorian)
+        server.timeZone = TimeZone(secondsFromGMT: offset * 3600)!
+        for hour in 0..<24 {
+            let now = date(2027, 1, 1, hour, 5)
+            let days = DetectionQuery.dayRange(now: now, windowMinutes: 60)
+            for moment in [now.addingTimeInterval(-3600), now] {
+                let parts = server.dateComponents([.year, .month, .day], from: moment)
+                let day = String(format: "%04d-%02d-%02d", parts.year!, parts.month!, parts.day!)
+                #expect(days.start <= day && day <= days.end)
+            }
+        }
     }
 
-    @Test func windowSpanningHourBoundary() {
-        let ranges = DetectionQuery.hourRanges(now: date(2026, 9, 13, 15, 5), windowMinutes: 15, calendar: eastern)
-        #expect(ranges == [.init(date: "2026-09-13", hour: 14, duration: 2)])
-    }
-
-    @Test func windowSpanningMidnight() {
-        let ranges = DetectionQuery.hourRanges(now: date(2026, 9, 13, 0, 5), windowMinutes: 30, calendar: eastern)
-        #expect(ranges == [
-            .init(date: "2026-09-12", hour: 23, duration: 1),
-            .init(date: "2026-09-13", hour: 0, duration: 1),
+    @Test func requestURL() throws {
+        let base = URL(string: "https://birds.example.com")!
+        let url = try #require(DetectionQuery.url(now: date(2027, 1, 2, 5, 49), windowMinutes: 15,
+                                                  pageSize: 200, base: base))
+        let items = try #require(URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems)
+        #expect(url.path() == "/api/v2/detections")
+        #expect(items == [
+            URLQueryItem(name: "start_date", value: "2027-01-01"),
+            URLQueryItem(name: "end_date", value: "2027-01-03"),
+            URLQueryItem(name: "numResults", value: "200"),
+            URLQueryItem(name: "sortBy", value: "date_desc"),
         ])
     }
 
-    @Test func hourlyURL() throws {
-        let base = URL(string: "https://birds.example.com")!
-        let url = try #require(DetectionQuery.url(for: .init(date: "2026-09-13", hour: 7, duration: 2), base: base))
-        let items = try #require(URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems)
-        #expect(url.path() == "/api/v2/detections")
-        #expect(items.contains(URLQueryItem(name: "queryType", value: "hourly")))
-        #expect(items.contains(URLQueryItem(name: "date", value: "2026-09-13")))
-        #expect(items.contains(URLQueryItem(name: "hour", value: "7")))
-        #expect(items.contains(URLQueryItem(name: "duration", value: "2")))
+    @Test func largerPageOnlyWhenTheWindowOverflows() {
+        let now = date(2027, 1, 2, 5, 49)
+        let since = now.addingTimeInterval(-900)
+        let recent = detection(2, "A a", "Alpha", at: now.addingTimeInterval(-60))
+        let old = detection(1, "B b", "Beta", at: now.addingTimeInterval(-1000))
+        #expect(DetectionQuery.covers([recent, old], since: since, pageSize: 2))
+        #expect(!DetectionQuery.covers([recent, recent], since: since, pageSize: 2))
+        #expect(DetectionQuery.covers([recent], since: since, pageSize: 2))
+        #expect(DetectionQuery.covers([], since: since, pageSize: 2))
     }
 
     @Test func imageURLEncodesSpaces() {
@@ -82,6 +95,15 @@ private func detection(_ id: Int, _ scientific: String, _ common: String, at whe
         #expect(ranked.map(\.scientificName) == ["Spinus tristis", "Cardinalis cardinalis"])
         #expect(ranked.map(\.count) == [2, 1])
         #expect(ranked[0].lastHeard == now.addingTimeInterval(-60))
+    }
+
+    /// A phone in Vienna showing a server in New York.
+    @Test func rankingIgnoresTheDeviceTimeZone() {
+        var vienna = Calendar(identifier: .gregorian)
+        vienna.timeZone = TimeZone(identifier: "Europe/Vienna")!
+        let heard = detection(1, "Bubo virginianus", "Great Horned Owl", at: now.addingTimeInterval(-60))
+        let ranked = DetectionQuery.rank([heard], since: now.addingTimeInterval(-900), parser: .init(calendar: vienna))
+        #expect(ranked.map(\.count) == [1])
     }
 
     @Test func tiesGoToMostRecent() {

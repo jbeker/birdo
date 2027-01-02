@@ -2,16 +2,17 @@
 //  DetectionQuery.swift
 //  birdo
 //
-//  Builds the BirdNET-Go queries for a trailing time window and ranks the
+//  Builds the BirdNET-Go query for a trailing time window and ranks the
 //  species heard in it. Pure functions so they can be tested without a server.
 //
 
 import Foundation
 
 nonisolated enum DetectionQuery {
-    /// Rows per hourly request. Results are newest first, so a window only
-    /// loses detections when the window alone holds more than this.
-    static let pageSize = 1000
+    /// Rows to ask for, newest first. The larger page is fetched only when the
+    /// window holds more than the smaller one. It is the most the server
+    /// allows, so a busier window loses its oldest detections.
+    static let pageSizes = [200, 1000]
 
     nonisolated struct SpeciesCount: Codable, Identifiable, Equatable {
         var scientificName: String
@@ -22,47 +23,30 @@ nonisolated enum DetectionQuery {
         var id: String { scientificName }
     }
 
-    /// One `queryType=hourly` request: hours `[hour, hour + duration)` of a
-    /// single server day.
-    nonisolated struct HourRange: Equatable {
-        var date: String   // YYYY-MM-DD
-        var hour: Int      // 0...23
-        var duration: Int  // 1...24
+    /// Days, as YYYY-MM-DD, that contain `[now - window, now]` in every time
+    /// zone. The server reads dates in its own zone, which the device may not
+    /// share, so each end of the UTC range gets a day to spare.
+    static func dayRange(now: Date, windowMinutes: Int) -> (start: String, end: String) {
+        let day: TimeInterval = 24 * 60 * 60
+        let window = Double(max(1, windowMinutes)) * 60
+        return (utcDay(now.addingTimeInterval(-window - day)), utcDay(now.addingTimeInterval(day)))
     }
 
-    /// Wall-clock hour ranges covering `[now - window, now]`, split per day.
-    /// `date` and `hour` are interpreted in the server's local time, which is
-    /// assumed to match `calendar`.
-    static func hourRanges(now: Date, windowMinutes: Int, calendar: Calendar = .current) -> [HourRange] {
-        let start = now.addingTimeInterval(-Double(max(1, windowMinutes)) * 60)
-        guard var cursor = calendar.dateInterval(of: .hour, for: start)?.start,
-              let last = calendar.dateInterval(of: .hour, for: now)?.start
-        else { return [] }
-        var ranges: [HourRange] = []
-        while cursor <= last {
-            let parts = calendar.dateComponents([.year, .month, .day, .hour], from: cursor)
-            guard let year = parts.year, let month = parts.month, let day = parts.day, let hour = parts.hour else { break }
-            let date = String(format: "%04d-%02d-%02d", year, month, day)
-            if let index = ranges.indices.last, ranges[index].date == date {
-                ranges[index].duration += 1
-            } else {
-                ranges.append(HourRange(date: date, hour: hour, duration: 1))
-            }
-            guard let next = calendar.date(byAdding: .hour, value: 1, to: cursor) else { break }
-            cursor = next
-        }
-        return ranges
+    private static func utcDay(_ date: Date) -> String {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = .gmt
+        let parts = calendar.dateComponents([.year, .month, .day], from: date)
+        return String(format: "%04d-%02d-%02d", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)
     }
 
-    static func url(for range: HourRange, base: URL) -> URL? {
+    static func url(now: Date, windowMinutes: Int, pageSize: Int, base: URL) -> URL? {
         guard let endpoint = URL(string: "/api/v2/detections", relativeTo: base),
               var components = URLComponents(url: endpoint, resolvingAgainstBaseURL: true)
         else { return nil }
+        let days = dayRange(now: now, windowMinutes: windowMinutes)
         components.queryItems = [
-            URLQueryItem(name: "queryType", value: "hourly"),
-            URLQueryItem(name: "date", value: range.date),
-            URLQueryItem(name: "hour", value: String(range.hour)),
-            URLQueryItem(name: "duration", value: String(min(24, max(1, range.duration)))),
+            URLQueryItem(name: "start_date", value: days.start),
+            URLQueryItem(name: "end_date", value: days.end),
             URLQueryItem(name: "numResults", value: String(pageSize)),
             URLQueryItem(name: "sortBy", value: "date_desc"),
         ]
@@ -74,19 +58,31 @@ nonisolated enum DetectionQuery {
         return URL(string: "/api/v2/media/image/\(encoded)", relativeTo: base)
     }
 
-    /// Fetches every detection in the hour ranges covering the window. The
-    /// caller still filters on timestamp; hours are coarser than the window.
+    /// Fetches the newest detections, enough to cover the window. The caller
+    /// still filters on timestamp: older ones are included.
     static func fetchDetections(base: URL, now: Date = Date(), windowMinutes: Int,
-                                calendar: Calendar = .current, session: URLSession = .shared) async throws -> [Detection] {
-        let decoder = JSONDecoder()
-        var all: [Detection] = []
-        for range in hourRanges(now: now, windowMinutes: windowMinutes, calendar: calendar) {
-            guard let url = url(for: range, base: base) else { throw URLError(.badURL) }
-            let (data, response) = try await session.data(from: url)
+                                session: URLSession = .shared) async throws -> [Detection] {
+        let since = now.addingTimeInterval(-Double(windowMinutes) * 60)
+        var detections: [Detection] = []
+        for pageSize in pageSizes {
+            guard let url = url(now: now, windowMinutes: windowMinutes, pageSize: pageSize, base: base)
+            else { throw URLError(.badURL) }
+            // The address is the same all day, so a cached answer would be old.
+            let request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData)
+            let (data, response) = try await session.data(for: request)
             guard (response as? HTTPURLResponse)?.statusCode == 200 else { throw URLError(.badServerResponse) }
-            all += try decoder.decode(DetectionPage.self, from: data).data
+            detections = try JSONDecoder().decode(DetectionPage.self, from: data).data
+            if covers(detections, since: since, pageSize: pageSize) { break }
         }
-        return all
+        return detections
+    }
+
+    /// Whether a page, newest first, leaves out nothing heard since `since`.
+    static func covers(_ page: [Detection], since: Date, pageSize: Int,
+                       parser: TimestampParser = TimestampParser()) -> Bool {
+        if page.count < pageSize { return true }
+        guard let oldest = page.last.flatMap({ parser.date(of: $0) }) else { return false }
+        return oldest < since
     }
 
     /// Resolves a detection's moment: the RFC 3339 `timestamp` when present,
