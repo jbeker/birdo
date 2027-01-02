@@ -11,17 +11,18 @@ nonisolated struct TodaySnapshot: Codable, Equatable {
     /// Address of the server the result came from.
     var server: String
     var asOf: Date
-    /// Server day described, as YYYY-MM-DD.
-    var day: String
+    /// Midnight at the server, when the day described is over.
+    var dayEnds: Date
     var speciesCount: Int
     var detectionCount: Int
     /// Detections of every species in each hour, midnight first.
     var hourly: [Int]
 
-    init(server: String, asOf: Date, day: String, rows: [DailySpeciesSummary]) {
+    /// `calendar` is the server's (see ServerClock).
+    init(server: String, asOf: Date, calendar: Calendar, rows: [DailySpeciesSummary]) {
         self.server = server
         self.asOf = asOf
-        self.day = day
+        dayEnds = calendar.dateInterval(of: .day, for: asOf)?.end ?? asOf
         speciesCount = rows.count
         detectionCount = rows.reduce(0) { $0 + $1.count }
         var hourly = Array(repeating: 0, count: 24)
@@ -45,12 +46,11 @@ nonisolated struct TodaySnapshot: Codable, Equatable {
         directory.appendingPathComponent("widget-today.json")
     }
 
-    /// The saved result, unless it describes another day or came from
-    /// another server.
-    static func load(day: String, server: String, from directory: URL = WidgetSnapshot.defaultDirectory) -> TodaySnapshot? {
+    /// The saved result, unless its day is over or it came from another server.
+    static func load(now: Date, server: String, from directory: URL = WidgetSnapshot.defaultDirectory) -> TodaySnapshot? {
         guard let data = try? Data(contentsOf: fileURL(in: directory)),
               let saved = try? JSONDecoder().decode(TodaySnapshot.self, from: data),
-              saved.day == day, saved.server == server
+              now < saved.dayEnds, saved.server == server
         else { return nil }
         return saved
     }

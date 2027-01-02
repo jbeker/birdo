@@ -26,7 +26,7 @@ struct WatchTodayEntry: TimelineEntry {
     /// match the demo list in the watch app.
     static var sample: WatchTodayEntry {
         let now = Date()
-        var snapshot = TodaySnapshot(server: "", asOf: now, day: DailySummaryQuery.dateString(for: now), rows: [])
+        var snapshot = TodaySnapshot(server: "", asOf: now, calendar: .current, rows: [])
         snapshot.speciesCount = 12
         snapshot.hourly.replaceSubrange(4..<10, with: [14, 96, 248, 231, 187, 126])
         snapshot.detectionCount = snapshot.hourly.reduce(0, +)
@@ -54,9 +54,7 @@ struct WatchTodayProvider: TimelineProvider {
     func getTimeline(in context: Context, completion: @escaping @Sendable (Timeline<WatchTodayEntry>) -> Void) {
         Task {
             let entry = await load()
-            let calendar = Calendar.current
-            let midnight = calendar.date(byAdding: .day, value: 1, to: entry.date)
-                .map(calendar.startOfDay(for:)) ?? .distantFuture
+            let midnight = entry.snapshot?.dayEnds ?? .distantFuture
             var entries = [entry]
             // Mark the tally as old when a refresh is long overdue, or when
             // the day it describes has ended.
@@ -79,14 +77,14 @@ struct WatchTodayProvider: TimelineProvider {
         guard let base = AppGroup.serverBaseURL else {
             return WatchTodayEntry(date: now, problem: .unconfigured)
         }
-        let day = DailySummaryQuery.dateString(for: now)
         do {
-            let rows = try await DailySummaryQuery.fetch(base: base, day: day, session: TopBirdLoader.session)
-            let snapshot = TodaySnapshot(server: base.absoluteString, asOf: now, day: day, rows: rows)
+            let (rows, calendar) = try await DailySummaryQuery.fetchToday(base: base, now: now,
+                                                                          session: TopBirdLoader.session)
+            let snapshot = TodaySnapshot(server: base.absoluteString, asOf: now, calendar: calendar, rows: rows)
             snapshot.save()
             return WatchTodayEntry(date: now, snapshot: snapshot)
         } catch {
-            return WatchTodayEntry(date: now, snapshot: .load(day: day, server: base.absoluteString), isStale: true,
+            return WatchTodayEntry(date: now, snapshot: .load(now: now, server: base.absoluteString), isStale: true,
                                    host: base.host() ?? base.absoluteString)
         }
     }

@@ -32,9 +32,8 @@ enum TopBirdLoader {
         }
         let host = base.host() ?? base.absoluteString
         do {
-            let detections = try await DetectionQuery.fetchDetections(
+            let (detections, parser) = try await DetectionQuery.fetchDetections(
                 base: base, now: now, windowMinutes: window, session: session)
-            let parser = DetectionQuery.TimestampParser()
             let since = now.addingTimeInterval(-Double(window) * 60)
             let ranked = DetectionQuery.rank(detections, since: since, parser: parser)
             let fallback = ranked.isEmpty ? DetectionQuery.mostRecent(detections, parser: parser) : nil

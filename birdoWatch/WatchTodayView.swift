@@ -102,10 +102,11 @@ private struct WatchSpeciesRow: View {
                     .font(.headline)
                     .lineLimit(2)
                 if let lastHeard {
-                    Text(lastHeard, format: .dateTime.hour().minute())
+                    let time = HeardTime.text(lastHeard, now: Date())
+                    Text(time)
                         .font(.caption2)
                         .foregroundStyle(.secondary)
-                        .accessibilityLabel("Last heard \(lastHeard.formatted(date: .omitted, time: .shortened))")
+                        .accessibilityLabel("Last heard \(time)")
                 }
             }
             Spacer(minLength: 6)

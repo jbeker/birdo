@@ -89,8 +89,9 @@ import Testing
 }
 
 @Suite struct TodaySnapshotTests {
-    private let asOf = Date(timeIntervalSince1970: 1_800_000_000)
+    private let asOf = Date(timeIntervalSince1970: 1_800_000_000)  // 3 AM on January 15 in New York
     private let server = "https://a.example.com"
+    private let newYork = ServerClock.calendar(timestamp: "2027-01-15T03:00:00-05:00", device: .current)
 
     private func row(_ name: String, count: Int, hourly: [Int]?) -> DailySpeciesSummary {
         DailySpeciesSummary(scientificName: name, commonName: name, speciesCode: nil, count: count,
@@ -102,7 +103,7 @@ import Testing
     }
 
     @Test func addsUpTheHoursOfEverySpecies() {
-        let snapshot = TodaySnapshot(server: server, asOf: asOf, day: "2027-01-15", rows: [
+        let snapshot = TodaySnapshot(server: server, asOf: asOf, calendar: newYork, rows: [
             row("A", count: 9, hourly: day([6: 4, 7: 5])),
             row("B", count: 3, hourly: day([6: 3])),
         ])
@@ -113,7 +114,7 @@ import Testing
     }
 
     @Test func toleratesMissingAndOddHours() {
-        let snapshot = TodaySnapshot(server: server, asOf: asOf, day: "2027-01-15", rows: [
+        let snapshot = TodaySnapshot(server: server, asOf: asOf, calendar: newYork, rows: [
             row("A", count: 5, hourly: []),
             row("B", count: 2, hourly: nil),
             row("C", count: 1, hourly: Array(repeating: 0, count: 30)),
@@ -129,12 +130,14 @@ import Testing
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: directory) }
 
-        let snapshot = TodaySnapshot(server: server, asOf: asOf, day: "2027-01-15", rows: [row("A", count: 1, hourly: day([5: 1]))])
-        #expect(TodaySnapshot.load(day: "2027-01-15", server: server, from: directory) == nil)
+        let snapshot = TodaySnapshot(server: server, asOf: asOf, calendar: newYork, rows: [row("A", count: 1, hourly: day([5: 1]))])
+        let midnight = asOf.addingTimeInterval(21 * 3600)
+        #expect(snapshot.dayEnds == midnight)
+        #expect(TodaySnapshot.load(now: asOf, server: server, from: directory) == nil)
         snapshot.save(to: directory)
-        #expect(TodaySnapshot.load(day: "2027-01-15", server: server, from: directory) == snapshot)
-        #expect(TodaySnapshot.load(day: "2027-01-16", server: server, from: directory) == nil)
-        #expect(TodaySnapshot.load(day: "2027-01-15", server: "https://b.example.com", from: directory) == nil)
+        #expect(TodaySnapshot.load(now: midnight.addingTimeInterval(-1), server: server, from: directory) == snapshot)
+        #expect(TodaySnapshot.load(now: midnight, server: server, from: directory) == nil)
+        #expect(TodaySnapshot.load(now: asOf, server: "https://b.example.com", from: directory) == nil)
     }
 }
 

@@ -134,6 +134,7 @@ struct WatchTodayComplicationView: View {
         [title, entry.staleText].compactMap(\.self).joined(separator: ", ")
     }
 
+    /// An hour of the server's day, like the bars of the chart.
     private static func hourText(_ hour: Int) -> String {
         let date = Calendar.current.date(bySettingHour: hour, minute: 0, second: 0, of: Date()) ?? Date()
         return date.formatted(.dateTime.hour())

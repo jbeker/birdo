@@ -9,9 +9,9 @@
 import Foundation
 
 nonisolated enum DailySummaryQuery {
-    /// Server day containing `date`, as YYYY-MM-DD in `calendar`. The server's
-    /// local day is assumed to match the device's.
-    static func dateString(for date: Date, calendar: Calendar = .current) -> String {
+    /// Server day containing `date`, as YYYY-MM-DD. `calendar` is the server's
+    /// (see ServerClock), here and below.
+    static func dateString(for date: Date, calendar: Calendar) -> String {
         let parts = calendar.dateComponents([.year, .month, .day], from: date)
         return String(format: "%04d-%02d-%02d", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)
     }
@@ -25,7 +25,7 @@ nonisolated enum DailySummaryQuery {
     }
 
     /// A server `HH:MM:SS` (or `HH:MM`) clock time placed on `day`.
-    static func time(_ clock: String, on day: Date, calendar: Calendar = .current) -> Date? {
+    static func time(_ clock: String, on day: Date, calendar: Calendar) -> Date? {
         let fields = clock.split(separator: ":", omittingEmptySubsequences: false)
         let parts = fields.compactMap { Int($0) }
         guard parts.count == fields.count, (2...3).contains(parts.count),
@@ -51,7 +51,15 @@ nonisolated enum DailySummaryQuery {
         }
     }
 
-    static func fetch(base: URL, day: String, session: URLSession = .shared) async throws -> [DailySpeciesSummary] {
+    /// The server's day so far, with the calendar to read its times in.
+    static func fetchToday(base: URL, now: Date,
+                           session: URLSession = .shared) async throws -> (rows: [DailySpeciesSummary], calendar: Calendar) {
+        let calendar = try await ServerClock.calendar(base: base, session: session)
+        let day = dateString(for: now, calendar: calendar)
+        return (try await fetch(base: base, day: day, session: session), calendar)
+    }
+
+    private static func fetch(base: URL, day: String, session: URLSession) async throws -> [DailySpeciesSummary] {
         guard let url = url(forDay: day, base: base) else { throw URLError(.badURL) }
         let (data, response) = try await session.data(from: url)
         guard (response as? HTTPURLResponse)?.statusCode == 200 else { throw URLError(.badServerResponse) }

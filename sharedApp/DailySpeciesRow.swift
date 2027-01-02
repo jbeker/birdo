@@ -23,7 +23,7 @@ struct DailySpeciesRow: View {
             photoCredit: photoCredit
         ) {
             if let when = model.lastHeard(for: row) {
-                Label(String(localized: "Last heard \(when.formatted(date: .omitted, time: .shortened))"),
+                Label(String(localized: "Last heard \(HeardTime.text(when, now: Date()))"),
                       systemImage: "clock")
             } else {
                 Label(String(localized: "Heard today"), systemImage: "clock")

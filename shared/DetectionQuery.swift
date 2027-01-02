@@ -59,11 +59,13 @@ nonisolated enum DetectionQuery {
     }
 
     /// Fetches the newest detections, enough to cover the window. The caller
-    /// still filters on timestamp: older ones are included.
+    /// still filters on timestamp, with the parser returned: older ones are
+    /// included.
     static func fetchDetections(base: URL, now: Date = Date(), windowMinutes: Int,
-                                session: URLSession = .shared) async throws -> [Detection] {
+                                session: URLSession = .shared) async throws -> (detections: [Detection], parser: TimestampParser) {
         let since = now.addingTimeInterval(-Double(windowMinutes) * 60)
         var detections: [Detection] = []
+        var parser = TimestampParser()
         for pageSize in pageSizes {
             guard let url = url(now: now, windowMinutes: windowMinutes, pageSize: pageSize, base: base)
             else { throw URLError(.badURL) }
@@ -72,9 +74,12 @@ nonisolated enum DetectionQuery {
             let (data, response) = try await session.data(for: request)
             guard (response as? HTTPURLResponse)?.statusCode == 200 else { throw URLError(.badServerResponse) }
             detections = try JSONDecoder().decode(DetectionPage.self, from: data).data
-            if covers(detections, since: since, pageSize: pageSize) { break }
+            if detections.contains(where: { $0.timestamp == nil }) {
+                parser = TimestampParser(calendar: try await ServerClock.calendar(base: base, session: session))
+            }
+            if covers(detections, since: since, pageSize: pageSize, parser: parser) { break }
         }
-        return detections
+        return (detections, parser)
     }
 
     /// Whether a page, newest first, leaves out nothing heard since `since`.
@@ -86,7 +91,7 @@ nonisolated enum DetectionQuery {
     }
 
     /// Resolves a detection's moment: the RFC 3339 `timestamp` when present,
-    /// otherwise `date` + `time` read in the device's calendar.
+    /// otherwise `date` + `time` read in `calendar`.
     nonisolated struct TimestampParser {
         let calendar: Calendar
         private let iso: ISO8601DateFormatter

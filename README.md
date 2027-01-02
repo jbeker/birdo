@@ -53,7 +53,7 @@ The **Most Heard** complication shows the bird detected most often in the last 3
 - **Corner** and **inline** show the bird's name. Long names lose their leading words when space is short, so "White-throated Sparrow" becomes "Sparrow". Names in other languages are cut off at the end instead.
 - **Circular** puts the name on the curved text around the top slot of faces such as Infograph. Other circular slots have no room for a name and show only a symbol.
 
-**Today** shows how many species were heard since midnight. Rectangular adds a chart of detections in each hour of the day.
+**Today** shows how many species were heard since midnight at the server. Rectangular adds a chart of detections in each hour of the day.
 
 **Recent Activity** shows how many detections there were in the last 30 minutes, and from how many species. Rectangular adds the top two birds.
 
@@ -63,7 +63,7 @@ The watch contacts the server itself, over the iPhone's connection, Wi-Fi, or ce
 
 ## How it works
 
-birdo talks to six BirdNET-Go v2 API endpoints:
+birdo talks to seven BirdNET-Go v2 API endpoints:
 
 | Endpoint | Purpose |
 |---|---|
@@ -71,8 +71,9 @@ birdo talks to six BirdNET-Go v2 API endpoints:
 | `GET /api/v2/media/image/{species}` | Species photo |
 | `GET /api/v2/audio/{id}` | Recorded clip for a detection |
 | `GET /api/v2/detections/recent` | Seeds clip IDs at launch |
-| `GET /api/v2/detections?queryType=hourly` | Widget: detections for the hours covering its window |
+| `GET /api/v2/detections` | Widgets and complications: the newest detections, filtered to the window |
 | `GET /api/v2/analytics/species/daily` | Today tab, watch app, and Today complication: per-species counts for the current day |
+| `GET /api/v2/health` | The server's time zone, which decides when its day starts and ends |
 
 The Mac app is sandboxed with only the outgoing-network entitlement; the iOS app and widget share an App Group for the server URL and cached species photos. Bird photos come from your BirdNET-Go server, which sources them from providers such as [Avicommons](https://avicommons.org); hover over a photo to see its credit.
 

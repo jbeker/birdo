@@ -2,7 +2,8 @@
 //  HeardTime.swift
 //  birdo
 //
-//  Clock times for widgets, which can be left showing an old result.
+//  Clock times on the device, for results that can be from another day: an old
+//  widget, or the day so far at a server in another time zone.
 //
 
 import Foundation

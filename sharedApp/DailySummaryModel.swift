@@ -15,8 +15,10 @@ import Observation
 final class DailySummaryModel {
     /// Most detections first.
     private(set) var species: [DailySpeciesSummary] = []
-    /// Local day the current list describes.
+    /// A moment in the day the current list describes.
     private(set) var day = Date()
+    /// The server's calendar, which that day and the clock times are in.
+    private var serverCalendar = Calendar.current
     private(set) var isLoading = false
     /// False until the first fetch for the current server has finished.
     private(set) var hasLoaded = false
@@ -70,6 +72,7 @@ final class DailySummaryModel {
         if ScreenshotMode.isEnabled {
             species = ScreenshotMode.dailySummary
             day = Date()
+            serverCalendar = .current
             loadedBase = baseURL
             lastUpdated = day
             lastError = nil
@@ -81,16 +84,16 @@ final class DailySummaryModel {
             hasLoaded = true
             return
         }
-        // Resolved per call so the list resets itself after midnight.
+        // Resolved per call so the list resets itself after the server's midnight.
         let now = Date()
-        let dayString = DailySummaryQuery.dateString(for: now)
         isLoading = true
         defer { isLoading = false }
         do {
-            let fetched = try await DailySummaryQuery.fetch(base: base, day: dayString, session: session)
+            let (fetched, calendar) = try await DailySummaryQuery.fetchToday(base: base, now: now, session: session)
             guard baseURL == base else { return }  // server changed mid-flight
             let ranked = DailySummaryQuery.rank(fetched)
             day = now
+            serverCalendar = calendar
             if ranked != species {
                 species = ranked
             }
@@ -122,6 +125,6 @@ final class DailySummaryModel {
 
     func lastHeard(for row: DailySpeciesSummary) -> Date? {
         guard let clock = row.latestHeard else { return nil }
-        return DailySummaryQuery.time(clock, on: day)
+        return DailySummaryQuery.time(clock, on: day, calendar: serverCalendar)
     }
 }
